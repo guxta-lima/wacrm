@@ -41,7 +41,7 @@ Somam-se a isso as rodadas no celular do gestor e os blocos que faltam da Fase 1
 
 ## 4. Ações do gestor (já)
 1. **Medir o "sem resposta"** numa amostra da última semana no WhatsApp da empresa (fora do sistema), em 4 categorias: robô respondeu e o cliente sumiu · robô não entendeu · esperando atendente além do prazo · sem nenhuma resposta. Meio dia de trabalho manual. Precisa ser o gestor, porque funcionário só entra com autorização escrita do chefe.
-2. **Chaves da Anthropic:** uma organização da Salud no console, com um **workspace por sistema** (SavixFlow produção, CRM laboratório, ecossistema), cada um com chave e limite de gasto próprios. Hoje a mesma chave está nos dois sistemas, e os testes podem comer a cota de produção. Conferir no console o saldo real, porque a assinatura do Claude não é a cota da API.
+2. **Chaves da Anthropic:** a organização da Salud já existe (plano Team do Claude, com crédito de API). Nela há **uma chave, criada para o SavixFlow**, que o CRM também usa. Os dois sistemas dividem a mesma cota. Recomendado: criar uma **segunda chave só para o laboratório do CRM** na mesma organização (em workspace próprio com limite de gasto, se o console permitir), para que os testes não esgotem a cota de produção e para que o CRM possa ser desligado sem mexer na chave do SavixFlow.
 3. Confirmar se o app da Meta do SavixFlow é separado do "CRM Guxta".
 
 ## 5. Para o gestor decidir com o advogado
@@ -58,7 +58,7 @@ Somam-se a isso as rodadas no celular do gestor e os blocos que faltam da Fase 1
   - confirmar que só há dados de teste do número do gestor;
   - apagar ou pausar o Supabase `crmwhats`;
   - desligar os containers;
-  - revogar ou trocar os segredos (a chave da Anthropic do CRM e a cópia em `J:\DEV\_credenciais\wacrm.env`).
+  - tirar a chave da Anthropic da configuração do CRM. **Não revogar a chave compartilhada**, porque ela é a do SavixFlow; revogar só se o CRM tiver ganhado chave própria. Trocar os demais segredos do CRM (`J:\DEV\_credenciais\wacrm.env`).
 - O repositório fica na conta pessoal só como referência, sem dado de cliente. Por isso não precisa ir para a TI-SALUD.
 - **O funil de leads oficial é o do SavixFlow.**
 
