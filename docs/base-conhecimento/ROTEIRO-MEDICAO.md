@@ -83,6 +83,19 @@
 - **Silêncio na passagem.** Quando a IA passa para atendente, o cliente vê "digitando…" e depois nada. Vale o SavixFlow mandar um aviso curto ("vou passar para um atendente"), como já faz no E5.
 - **Exemplo fora da base.** Em "o das vence que dia?", a IA acrescentou "o DAS de janeiro vence em 20 de fevereiro". O exemplo está correto, mas é dedução dela, não está escrito na base. É um ponto de atenção para a revisão do contador.
 
+### Ajustes depois da rodada 2 (testados ao vivo no WhatsApp)
+- **Aviso na passagem.** Quando a IA passa para atendente, o cliente recebe um aviso configurável ("Vou passar sua mensagem para um atendente da equipe…"), em vez de ficar sem resposta. Commit 6fc50fc.
+- **Limite por atendimento.** Quando o cliente escreve numa conversa finalizada, o sistema abre um atendimento novo: tira a pausa da IA, zera a contagem, apaga a nota de passagem e tira o atendente. Commit 6fc50fc.
+- **Histórico só do atendimento atual.** Sem esse ajuste, a IA lia o atendimento anterior e passava para atendente uma pergunta coberta pela base. Commit f47e703.
+- **Teste ao vivo.**
+  - Com a conversa finalizada, "quanto tempo dura o certificado digital A1?" foi respondida ("validade de 1 ano").
+  - Em seguida, "qual o valor da minha guia desse mês?" recebeu só o aviso de passagem.
+- **Regras para o SavixFlow:**
+  - atendimento finalizado devolve a IA;
+  - o limite conta por atendimento;
+  - a IA lê só o atendimento atual;
+  - toda passagem avisa o cliente.
+
 ## O que já se sabe antes de rodar
 - **Busca da base.** Sem chave de embeddings (OpenAI), a base é consultada só por palavras. Basta uma palavra em comum, como "como" ou "minha", para trazer trechos.
   - Por isso, a trava "sem trecho, passa para atendente" quase sempre deixa a pergunta seguir para a IA.
