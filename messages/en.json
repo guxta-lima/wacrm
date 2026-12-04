@@ -1320,7 +1320,8 @@
           "tag_presence": "Tag presence",
           "contact_field": "Contact field",
           "message_content": "Message content",
-          "time_of_day": "Time of day"
+          "time_of_day": "Time of day",
+          "business_hours": "Business hours"
         },
         "operandLabel": "Operand",
         "placeholderTime": "HH:mm-HH:mm",
@@ -1339,7 +1340,21 @@
         "matchExact": "Exact",
         "waitForReply": "Wait for reply before continuing",
         "waitForReplyHint": "Pauses here until the customer taps a button or replies (up to 24h). The steps after this one, including If/Else on message content, then use their reply.",
-        "closeConversationHint": "Sets the conversation status to \"closed\". No configuration needed."
+        "closeConversationHint": "Sets the conversation status to \"closed\". No configuration needed.",
+        "businessHoursHint": "True when the office is open: an open weekday, inside the hours and not a holiday. The operand is the opening window (e.g. 08:00-18:00).",
+        "openDays": "Open days",
+        "weekdays": {
+          "1": "Mon",
+          "2": "Tue",
+          "3": "Wed",
+          "4": "Thu",
+          "5": "Fri",
+          "6": "Sat",
+          "7": "Sun"
+        },
+        "holidaysLabel": "Extra holidays and closures",
+        "holidaysPlaceholder": "2026-12-25, 2026-12-31",
+        "nationalHolidaysBr": "Close on Brazil national holidays"
       },
       "preview": {
         "noText": "no text yet",

@@ -63,7 +63,12 @@ export function withConditionTimezone(
   stepConfig: Record<string, unknown>,
   timeZone: string,
 ): Record<string, unknown> {
-  if (stepConfig.subject !== 'time_of_day' || stepConfig.timezone) return stepConfig
+  if (
+    (stepConfig.subject !== 'time_of_day' && stepConfig.subject !== 'business_hours') ||
+    stepConfig.timezone
+  ) {
+    return stepConfig
+  }
   return { ...stepConfig, timezone: timeZone }
 }
 

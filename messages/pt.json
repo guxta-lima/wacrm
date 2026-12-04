@@ -1320,7 +1320,8 @@
           "tag_presence": "Presença de tag",
           "contact_field": "Campo do contato",
           "message_content": "Conteúdo da mensagem",
-          "time_of_day": "Hora do dia"
+          "time_of_day": "Hora do dia",
+          "business_hours": "Horário de atendimento"
         },
         "operandLabel": "Operando",
         "placeholderTime": "HH:mm-HH:mm",
@@ -1339,7 +1340,21 @@
         "matchExact": "Exata",
         "waitForReply": "Aguardar resposta antes de continuar",
         "waitForReplyHint": "Pausa aqui até o cliente tocar em um botão ou responder (até 24h). As etapas seguintes, incluindo Se/Senão no conteúdo da mensagem, usam essa resposta.",
-        "closeConversationHint": "Define o status da conversa como \"fechada\". Nenhuma configuração necessária."
+        "closeConversationHint": "Define o status da conversa como \"fechada\". Nenhuma configuração necessária.",
+        "businessHoursHint": "Verdadeiro quando o escritório está aberto: dia de atendimento, dentro do horário e fora de feriado. O operando é o horário de abertura (ex.: 08:00-18:00).",
+        "openDays": "Dias de atendimento",
+        "weekdays": {
+          "1": "Seg",
+          "2": "Ter",
+          "3": "Qua",
+          "4": "Qui",
+          "5": "Sex",
+          "6": "Sáb",
+          "7": "Dom"
+        },
+        "holidaysLabel": "Feriados e folgas extras",
+        "holidaysPlaceholder": "25/12/2026, 31/12/2026",
+        "nationalHolidaysBr": "Fechar nos feriados nacionais do Brasil"
       },
       "preview": {
         "noText": "sem texto ainda",

@@ -85,6 +85,7 @@ import {
   editConditionConfig,
   listTimeZones,
 } from "@/lib/automations/time-of-day"
+import { DEFAULT_OPEN_DAYS, parseHolidayList } from "@/lib/automations/business-hours"
 
 // ------------------------------------------------------------
 // Types (builder-local — mirror the flattened rows we POST)
@@ -1373,13 +1374,14 @@ function ConditionEditor({
           <option value="contact_field">{t("config.subjects.contact_field")}</option>
           <option value="message_content">{t("config.subjects.message_content")}</option>
           <option value="time_of_day">{t("config.subjects.time_of_day")}</option>
+          <option value="business_hours">{t("config.subjects.business_hours")}</option>
         </select>
       </FieldBlock>
       {subject !== "message_content" && (
         <FieldBlock label={t("config.operandLabel")}>
           <Input
             placeholder={
-              subject === "time_of_day"
+              subject === "time_of_day" || subject === "business_hours"
                 ? t("config.placeholderTime")
                 : subject === "contact_field"
                 ? t("config.placeholderContact")
@@ -1393,7 +1395,7 @@ function ConditionEditor({
           />
         </FieldBlock>
       )}
-      {subject === "time_of_day" && (
+      {(subject === "time_of_day" || subject === "business_hours") && (
         <FieldBlock label={t("config.timezoneLabel")}>
           <Select value={timezone} onValueChange={(v) => v && set({ timezone: v })}>
             <SelectTrigger className="w-full bg-muted text-foreground">
@@ -1409,6 +1411,7 @@ function ConditionEditor({
           </Select>
         </FieldBlock>
       )}
+      {subject === "business_hours" && <BusinessHoursFields cfg={cfg} set={set} />}
       {(subject === "contact_field" || subject === "message_content") && (
         <FieldBlock label={t("config.valueLabel")}>
           <Input
@@ -1422,6 +1425,77 @@ function ConditionEditor({
   )
 }
 
+const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const
+
+function BusinessHoursFields({
+  cfg,
+  set,
+}: {
+  cfg: Record<string, unknown>
+  set: (patch: Record<string, unknown>) => void
+}) {
+  const t = useTranslations("Automations.builder")
+  const days =
+    Array.isArray(cfg.days) && cfg.days.length > 0 ? (cfg.days as number[]) : DEFAULT_OPEN_DAYS
+  const holidays = Array.isArray(cfg.holidays) ? (cfg.holidays as string[]) : []
+  // Keep the raw text while typing; store the parsed dates.
+  const [holidayText, setHolidayText] = useState(() =>
+    holidays.map((d) => d.split("-").reverse().join("/")).join(", "),
+  )
+
+  const toggleDay = (day: number) => {
+    const next = days.includes(day) ? days.filter((d) => d !== day) : [...days, day]
+    if (next.length === 0) return
+    set({ days: next.sort((a, b) => a - b) })
+  }
+
+  return (
+    <>
+      <p className="text-xs text-muted-foreground">{t("config.businessHoursHint")}</p>
+      <FieldBlock label={t("config.openDays")}>
+        <div className="flex flex-wrap gap-1">
+          {WEEKDAYS.map((day) => {
+            const on = days.includes(day)
+            return (
+              <button
+                key={day}
+                type="button"
+                aria-pressed={on}
+                onClick={() => toggleDay(day)}
+                className={
+                  on
+                    ? "rounded-md border border-primary bg-primary px-2 py-1 text-xs font-medium text-primary-foreground"
+                    : "rounded-md border border-border bg-muted px-2 py-1 text-xs text-muted-foreground"
+                }
+              >
+                {t(`config.weekdays.${day}`)}
+              </button>
+            )
+          })}
+        </div>
+      </FieldBlock>
+      <FieldBlock label={t("config.holidaysLabel")}>
+        <Textarea
+          rows={2}
+          placeholder={t("config.holidaysPlaceholder")}
+          value={holidayText}
+          onChange={(e) => {
+            setHolidayText(e.target.value)
+            set({ holidays: parseHolidayList(e.target.value) })
+          }}
+          className="bg-muted text-foreground"
+        />
+      </FieldBlock>
+      <label className="flex items-center justify-between gap-2 text-sm text-foreground">
+        <span>{t("config.nationalHolidaysBr")}</span>
+        <Switch
+          checked={cfg.national_holidays_br === true}
+          onCheckedChange={(v) => set({ national_holidays_br: v === true })}
+        />
+      </label>
+    </>
+  )
+}
 
 function StepEditor({
   step,
@@ -1676,7 +1750,7 @@ function previewFor(
     }
     case "condition": {
       const subject = String(step.step_config.subject ?? "?")
-      const label = ["tag_presence", "contact_field", "message_content", "time_of_day"].includes(subject)
+      const label = ["tag_presence", "contact_field", "message_content", "time_of_day", "business_hours"].includes(subject)
         ? t(`config.subjects.${subject}`)
         : subject
       return t("preview.when", { subject: label })

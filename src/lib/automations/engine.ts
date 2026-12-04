@@ -1,3 +1,4 @@
+import { isWithinBusinessHours } from './business-hours'
 import type {
   Automation,
   AutomationLogStepResult,
@@ -1180,6 +1181,8 @@ async function evaluateCondition(cfg: ConditionStepConfig, args: ExecuteArgs): P
     }
     case 'time_of_day':
       return isWithinTimeWindow(cfg.operand, new Date(), cfg.timezone)
+    case 'business_hours':
+      return isWithinBusinessHours(cfg, new Date())
     default:
       return false
   }

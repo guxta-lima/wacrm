@@ -608,7 +608,9 @@ export type ConditionSubject =
   | 'contact_field'
   | 'tag_presence'
   | 'message_content'
-  | 'time_of_day';
+  | 'time_of_day'
+  /** Open weekdays + time window + holidays (see lib/automations/business-hours). */
+  | 'business_hours';
 
 export interface ConditionStepConfig {
   subject: ConditionSubject;
@@ -617,6 +619,12 @@ export interface ConditionStepConfig {
   /** For contact_field equals / message_content contains — comparison value */
   value?: string;
   timezone?: string;
+  /** business_hours: open ISO weekdays, 1 = Monday … 7 = Sunday. */
+  days?: number[];
+  /** business_hours: extra closed dates, "YYYY-MM-DD". */
+  holidays?: string[];
+  /** business_hours: also closed on Brazil national holidays. */
+  national_holidays_br?: boolean;
 }
 
 export interface SendWebhookStepConfig {
