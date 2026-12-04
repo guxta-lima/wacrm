@@ -417,6 +417,8 @@
       "aiUnreachable": "No se pudo conectar con el asistente de IA.",
       "recordingTooLong": "La grabación es demasiado larga (más de 16 MB).",
       "recordingUnsupported": "Este navegador no admite la grabación de voz.",
+      "microphoneMuted": "El micrófono «{device}» está silenciado en el sistema. Elige otro micrófono en la configuración del sitio del navegador o actívalo en el sistema.",
+      "recordingSilent": "La grabación quedó en silencio y no se adjuntó. Comprueba que el micrófono correcto esté seleccionado y activo.",
       "microphoneDenied": "Acceso al micrófono denegado o no disponible.",
       "draftWithAI": "Redactar una respuesta con IA",
       "addCaption": "Agregar una descripción…",

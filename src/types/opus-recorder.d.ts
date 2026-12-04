@@ -23,6 +23,12 @@ declare module "opus-recorder" {
     constructor(config?: RecorderConfig);
     /** Fired with the encoded audio bytes (full Ogg/Opus file when streamPages is false). */
     ondataavailable: ((data: Uint8Array) => void) | null;
+    /** The mic stream, set once start() resolves (absent with a custom sourceNode). */
+    stream?: MediaStream;
+    /** Source node feeding the encoder, set once start() resolves. */
+    sourceNode?: AudioNode;
+    /** The recorder's own AudioContext. */
+    audioContext?: AudioContext;
     start(): Promise<void>;
     stop(): Promise<void>;
     /** Browser support probe exposed as a static on the class. */

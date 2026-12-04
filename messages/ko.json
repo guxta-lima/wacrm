@@ -417,6 +417,8 @@
       "aiUnreachable": "AI 어시스턴트에 연결할 수 없습니다.",
       "recordingTooLong": "녹음이 너무 깁니다 (16MB 초과).",
       "recordingUnsupported": "이 브라우저에서는 음성 녹음을 지원하지 않습니다.",
+      "microphoneMuted": "마이크 «{device}»가 시스템에서 음소거되어 있습니다. 브라우저 사이트 설정에서 다른 마이크를 선택하거나 OS에서 음소거를 해제하세요.",
+      "recordingSilent": "녹음이 무음이라 첨부되지 않았습니다. 올바른 마이크가 선택되어 있고 켜져 있는지 확인하세요.",
       "microphoneDenied": "마이크 접근이 거부되었거나 사용할 수 없습니다.",
       "draftWithAI": "AI로 답장 초안 작성",
       "addCaption": "캡션 추가…",

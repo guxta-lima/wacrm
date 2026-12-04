@@ -417,6 +417,8 @@
       "aiUnreachable": "Couldn't reach the AI assistant.",
       "recordingTooLong": "Recording is too long (over 16 MB).",
       "recordingUnsupported": "Voice recording isn't supported in this browser.",
+      "microphoneMuted": "The microphone «{device}» is muted by the system. Pick another microphone in the browser site settings or unmute it in the OS.",
+      "recordingSilent": "The recording was silent and was not attached. Check that the right microphone is selected and unmuted.",
       "microphoneDenied": "Microphone access denied or unavailable.",
       "draftWithAI": "Draft a reply with AI",
       "addCaption": "Add a caption…",

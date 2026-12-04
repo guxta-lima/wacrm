@@ -55,6 +55,7 @@ import {
 import { validateInteractivePayload } from "@/lib/whatsapp/interactive";
 import type { InteractiveMessagePayload, QuickReply } from "@/types";
 import { QuickReplyPicker } from "./quick-reply-picker";
+import { isSilentTake, peakOf } from "@/lib/inbox/audio-level";
 
 /** Media content types an agent can send from the composer. */
 export type ComposerMediaKind = "image" | "video" | "document" | "audio";
@@ -198,6 +199,12 @@ export function MessageComposer({
   const recorderRef = useRef<import("opus-recorder").default | null>(null);
   const cancelledRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Loudest sample seen during the current take, sampled from the mic
+  // stream. A take that never rises above the noise floor is digital
+  // silence (usually an input muted at the OS level) and must not be
+  // sent as an empty voice note.
+  const peakRef = useRef(0);
+  const levelTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Viewers (read-only role) can browse the inbox but never send.
   // For solo users this is always true — single-owner accounts pass
@@ -211,6 +218,10 @@ export function MessageComposer({
     if (timerRef.current !== null) {
       clearInterval(timerRef.current);
       timerRef.current = null;
+    }
+    if (levelTimerRef.current !== null) {
+      clearInterval(levelTimerRef.current);
+      levelTimerRef.current = null;
     }
   }, []);
 
@@ -447,6 +458,10 @@ export function MessageComposer({
         type: "audio/ogg",
       });
       if (file.size === 0) return; // cancelled / empty take
+      if (isSilentTake(peakRef.current)) {
+        toast.error(t("recordingSilent"));
+        return;
+      }
       if (file.size > MEDIA_MAX_BYTES_BY_KIND.audio) {
         toast.error(t("recordingTooLong"));
         return;
@@ -489,6 +504,32 @@ export function MessageComposer({
       };
       recorderRef.current = recorder;
       await recorder.start();
+      peakRef.current = 0;
+      // A muted input (e.g. a laptop mic array switched off in Windows)
+      // still delivers a "live" track, just full of zeros. Catch it now
+      // instead of after the agent has talked for a minute.
+      const track = recorder.stream?.getAudioTracks()[0];
+      if (track?.muted) {
+        cancelledRef.current = true;
+        void recorder.stop().catch(() => {});
+        recorderRef.current = null;
+        toast.error(t("microphoneMuted", { device: track.label || "?" }));
+        return;
+      }
+      const { sourceNode, audioContext } = recorder;
+      if (sourceNode && audioContext) {
+        const analyser = audioContext.createAnalyser();
+        analyser.fftSize = 2048;
+        sourceNode.connect(analyser);
+        const buf = new Float32Array(analyser.fftSize);
+        levelTimerRef.current = setInterval(() => {
+          analyser.getFloatTimeDomainData(buf);
+          peakRef.current = Math.max(peakRef.current, peakOf(buf));
+        }, 100);
+      } else {
+        // Can't measure: never block the send on a missing probe.
+        peakRef.current = 1;
+      }
       setRecording(true);
       setRecordSeconds(0);
       timerRef.current = setInterval(() => setRecordSeconds((s) => s + 1), 1000);
