@@ -4,7 +4,7 @@ import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit
 import { loadAiConfig } from '@/lib/ai/config'
 import { retrieveKnowledge } from '@/lib/ai/knowledge'
 import { generateReply } from '@/lib/ai/generate'
-import { buildSystemPrompt } from '@/lib/ai/defaults'
+import { buildSystemPrompt, mustHandOffWithoutKnowledge } from '@/lib/ai/defaults'
 import { latestUserMessage } from '@/lib/ai/query'
 import { AiError, type ChatMessage } from '@/lib/ai/types'
 import { getT } from '@/lib/i18n/translate'
@@ -81,10 +81,16 @@ export async function POST(request: Request) {
       config,
       latestUserMessage(messages),
     )
+    // Same knowledge-only gate as the live auto-reply, so the Playground
+    // shows what a customer would actually get.
+    if (mustHandOffWithoutKnowledge(config.knowledgeOnly, knowledge)) {
+      return NextResponse.json({ reply: '', handoff: true })
+    }
     const systemPrompt = buildSystemPrompt({
       userPrompt: config.systemPrompt,
       mode: 'auto_reply',
       knowledge,
+      knowledgeOnly: config.knowledgeOnly,
     })
 
     const { text, handoff } = await generateReply({ config, systemPrompt, messages })

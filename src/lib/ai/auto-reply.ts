@@ -3,7 +3,7 @@ import { loadAiConfig } from './config'
 import { buildConversationContext } from './context'
 import { retrieveKnowledge } from './knowledge'
 import { generateReply } from './generate'
-import { buildSystemPrompt } from './defaults'
+import { buildSystemPrompt, mustHandOffWithoutKnowledge } from './defaults'
 import { buildHandoffSummary } from './handoff'
 import { logAiUsage } from './usage'
 import { latestUserMessage } from './query'
@@ -120,31 +120,42 @@ export async function dispatchInboundToAiReply(
       latestUserMessage(messages),
     )
 
-    const systemPrompt = buildSystemPrompt({
-      userPrompt: config.systemPrompt,
-      mode: 'auto_reply',
-      knowledge,
-    })
+    let text = ''
+    let handoff = false
+    if (mustHandOffWithoutKnowledge(config.knowledgeOnly, knowledge)) {
+      // Knowledge-only mode with nothing approved to answer from: hand
+      // off without calling the model.
+      handoff = true
+    } else {
+      const systemPrompt = buildSystemPrompt({
+        userPrompt: config.systemPrompt,
+        mode: 'auto_reply',
+        knowledge,
+        knowledgeOnly: config.knowledgeOnly,
+      })
 
-    const { text, handoff, usage } = await generateReply({
-      config,
-      systemPrompt,
-      messages,
-    })
+      const generated = await generateReply({
+        config,
+        systemPrompt,
+        messages,
+      })
+      text = generated.text
+      handoff = generated.handoff
 
-    // Record token spend on the account's BYO key. Fire-and-forget so it
-    // never adds latency to the customer-facing send: `logAiUsage`
-    // swallows its own errors, so the floating promise can't reject.
-    // Logged regardless of handoff — the provider call happened either
-    // way.
-    void logAiUsage(db, {
-      accountId,
-      conversationId,
-      mode: 'auto_reply',
-      provider: config.provider,
-      model: config.model,
-      usage,
-    })
+      // Record token spend on the account's BYO key. Fire-and-forget so it
+      // never adds latency to the customer-facing send: `logAiUsage`
+      // swallows its own errors, so the floating promise can't reject.
+      // Logged regardless of handoff — the provider call happened either
+      // way.
+      void logAiUsage(db, {
+        accountId,
+        conversationId,
+        mode: 'auto_reply',
+        provider: config.provider,
+        model: config.model,
+        usage: generated.usage,
+      })
+    }
 
     if (handoff || !text) {
       // The model can't (or shouldn't) answer — stop auto-replying on

@@ -101,6 +101,7 @@ export async function POST(request: Request) {
         autoReplyMaxPerConversation: 3,
         handoffAgentId: null,
         embeddingsApiKey: null,
+        knowledgeOnly: false,
       })
     } catch (err) {
       if (err instanceof AiError) {

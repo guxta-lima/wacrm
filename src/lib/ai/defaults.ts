@@ -55,8 +55,10 @@ export function buildSystemPrompt(args: {
   mode: 'draft' | 'auto_reply'
   /** Knowledge-base excerpts retrieved for the current question. */
   knowledge?: string[]
+  /** Answer only from the knowledge base (auto-reply only). */
+  knowledgeOnly?: boolean
 }): string {
-  const { userPrompt, mode, knowledge } = args
+  const { userPrompt, mode, knowledge, knowledgeOnly } = args
   const parts: string[] = [
     'You are a customer-messaging assistant for a business that uses a WhatsApp CRM. ' +
       'You are shown the recent WhatsApp conversation between the business (assistant) and a customer (user). ' +
@@ -71,6 +73,14 @@ export function buildSystemPrompt(args: {
     parts.push(
       `You are replying automatically with no human in the loop. If you cannot confidently and safely help — the customer explicitly asks for a human, is upset or complaining, or the request needs information you do not have — reply with exactly ${HANDOFF_SENTINEL} and nothing else. A human agent will then take over. Prefer handing off over guessing.`,
     )
+    if (knowledgeOnly) {
+      parts.push(
+        'Knowledge-only mode. Answer ONLY with information stated in the knowledge base excerpts below — never from general knowledge, even when you know the answer. ' +
+          "Never state, estimate or confirm anything about the customer's own situation: amounts, due dates of their documents, taxes owed, payments made or pending, documents, or the state of their company — those come only from the business's systems and staff. " +
+          `If the excerpts do not clearly answer the question, or the customer asks about their own case, reply with exactly ${HANDOFF_SENTINEL}. ` +
+          'When you do answer, stay within what the excerpts say and do not add advice beyond them.',
+      )
+    }
   }
 
   if (userPrompt && userPrompt.trim()) {
@@ -92,4 +102,17 @@ export function buildSystemPrompt(args: {
   }
 
   return parts.join('\n\n')
+}
+
+/**
+ * Knowledge-only gate, decided before any model call: with the mode on and
+ * no knowledge-base excerpt for the question, the auto-reply hands off
+ * straight away. No excerpt means nothing approved to answer from, and
+ * skipping the call also saves the provider spend.
+ */
+export function mustHandOffWithoutKnowledge(
+  knowledgeOnly: boolean,
+  knowledge: string[],
+): boolean {
+  return knowledgeOnly && knowledge.length === 0
 }

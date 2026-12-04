@@ -75,6 +75,7 @@ export function AiConfig() {
   const [isActive, setIsActive] = useState(false);
   const [autoReplyEnabled, setAutoReplyEnabled] = useState(false);
   const [maxPerConversation, setMaxPerConversation] = useState(3);
+  const [knowledgeOnly, setKnowledgeOnly] = useState(false);
   // Empty string = leave unassigned (shared queue).
   const [handoffAgentId, setHandoffAgentId] = useState('');
   const [members, setMembers] = useState<AccountMember[]>([]);
@@ -104,6 +105,7 @@ export function AiConfig() {
         setAutoReplyEnabled(data.auto_reply_enabled);
         setMaxPerConversation(data.auto_reply_max_per_conversation ?? 3);
         setHandoffAgentId(data.handoff_agent_id ?? '');
+        setKnowledgeOnly(data.knowledge_only === true);
         setHasStoredKey(Boolean(data.has_key));
         setApiKey(data.has_key ? MASKED_KEY : '');
         setKeyEdited(false);
@@ -157,6 +159,7 @@ export function AiConfig() {
     auto_reply_enabled: autoReplyEnabled,
     auto_reply_max_per_conversation: maxPerConversation,
     handoff_agent_id: handoffAgentId || null,
+    knowledge_only: knowledgeOnly,
   });
 
   const handleTest = async () => {
@@ -464,6 +467,22 @@ export function AiConfig() {
                 checked={autoReplyEnabled}
                 onCheckedChange={setAutoReplyEnabled}
                 disabled={disabled || !isActive}
+              />
+            </div>
+
+            <div className="flex items-center justify-between gap-4 rounded-md border border-border p-3">
+              <div>
+                <p className="text-sm font-medium text-foreground">
+                  {t('knowledgeOnly')}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {t('knowledgeOnlyDesc')}
+                </p>
+              </div>
+              <Switch
+                checked={knowledgeOnly}
+                onCheckedChange={setKnowledgeOnly}
+                disabled={disabled || !autoReplyEnabled}
               />
             </div>
 

@@ -108,6 +108,7 @@ function aiConfig(overrides: Partial<AiConfig> = {}): AiConfig {
     autoReplyMaxPerConversation: 3,
     handoffAgentId: null,
     embeddingsApiKey: null,
+    knowledgeOnly: false,
     ...overrides,
   }
 }
@@ -352,5 +353,39 @@ describe('dispatchInboundToAiReply — handoff', () => {
     expect(pause?.isNull).toEqual([])
     expect(assign?.payload).toEqual({ assigned_agent_id: 'agent-7' })
     expect(assign?.isNull).toEqual(['assigned_agent_id'])
+  })
+})
+
+describe('dispatchInboundToAiReply — knowledge-only mode', () => {
+  it('hands off without calling the model when no excerpt matches', async () => {
+    h.loadAiConfig.mockResolvedValue(aiConfig({ knowledgeOnly: true, handoffAgentId: 'agent-7' }))
+    h.retrieveKnowledge.mockResolvedValue([])
+    const sent = await dispatchInboundToAiReply(ARGS)
+    expect(sent).toBe(false)
+    expect(h.generateReply).not.toHaveBeenCalled()
+    expect(h.engineSendText).not.toHaveBeenCalled()
+    expect(h.state.updatePayload).toMatchObject({
+      ai_autoreply_disabled: true,
+      assigned_agent_id: 'agent-7',
+    })
+  })
+
+  it('asks the model with the strict rules when an excerpt matches', async () => {
+    h.loadAiConfig.mockResolvedValue(aiConfig({ knowledgeOnly: true }))
+    h.retrieveKnowledge.mockResolvedValue(['O DAS vence no dia 20.'])
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.generateReply).toHaveBeenCalledTimes(1)
+    const systemPrompt = h.generateReply.mock.calls[0][0].systemPrompt as string
+    expect(systemPrompt).toContain('Knowledge-only mode')
+    expect(systemPrompt).toContain('O DAS vence no dia 20.')
+    expect(h.engineSendText).toHaveBeenCalled()
+  })
+
+  it('keeps the old behaviour when the mode is off (no excerpt still asks the model)', async () => {
+    h.retrieveKnowledge.mockResolvedValue([])
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.generateReply).toHaveBeenCalledTimes(1)
+    const systemPrompt = h.generateReply.mock.calls[0][0].systemPrompt as string
+    expect(systemPrompt).not.toContain('Knowledge-only mode')
   })
 })

@@ -31,6 +31,10 @@ export interface AiConfig {
    *  knowledge base is embedded and semantic retrieval turns on; when
    *  null, retrieval falls back to lexical full-text search. */
   embeddingsApiKey: string | null
+  /** Auto-reply answers only from the knowledge base: no excerpt → hand
+   *  off without calling the model; general knowledge and anything about
+   *  the customer's own amounts, payments or documents → hand off. */
+  knowledgeOnly: boolean
 }
 
 /** A single conversation turn in the shape both providers accept. */

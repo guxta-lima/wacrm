@@ -2233,7 +2233,9 @@
       "providerOpenAiCompatible": "API compatible con OpenAI",
       "baseUrl": "URL base",
       "baseUrlHint": "URL base de la API compatible con OpenAI, por ejemplo https://api.groq.com/openai/v1. /chat/completions se añade automáticamente, salvo que incluyas esa ruta.",
-      "missingBaseUrl": "Introduce la URL base de la API compatible con OpenAI."
+      "missingBaseUrl": "Introduce la URL base de la API compatible con OpenAI.",
+      "knowledgeOnly": "Responder solo con la base de conocimiento",
+      "knowledgeOnlyDesc": "La IA solo responde lo que dice la base aprobada. Sin fragmento de la base, o si el cliente pregunta por su propio caso (montos, pagos, documentos), pasa la conversación a una persona."
     },
     "aiKnowledge": {
       "loadFailed": "Error al cargar la base de conocimiento",
