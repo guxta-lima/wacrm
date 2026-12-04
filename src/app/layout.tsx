@@ -15,7 +15,7 @@ import {
   THEME_IDS,
 } from "@/lib/themes";
 
-// Savix Flow type: geometric, bold headings. Variable font, so no
+// Savix type: geometric, bold headings. Variable font, so no
 // weight list is needed.
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-sans",
@@ -32,15 +32,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const metadata: Metadata = {
   title: {
-    default: "Savix Flow",
-    template: "%s — Savix Flow",
+    default: "Savix CRM",
+    template: "%s — Savix CRM",
   },
   robots: {
     index: false,
     follow: false,
   },
   // Icons come from the app/icon.png and app/apple-icon.png file
-  // conventions (the Savix Flow mark).
+  // conventions (the Savix CRM mark).
   formatDetection: {
     email: false,
     address: false,

@@ -92,7 +92,7 @@
 
 :root,
 html[data-mode="dark"] {
-  /* Savix Flow dark: deep navy surfaces (sampled from the Savix app). */
+  /* Savix dark: deep navy surfaces (sampled from the Savix app). */
   --background: #0c1526;
   --foreground: #f1f5fb;
   --card: #131e32;
@@ -127,7 +127,7 @@ html[data-mode="dark"] {
 }
 
 html[data-mode="light"] {
-  /* Savix Flow light: cool gray canvas, white rounded cards, navy text. */
+  /* Savix light: cool gray canvas, white rounded cards, navy text. */
   --background: #f4f7fb;
   --foreground: #0b1a33;
   --card: #ffffff;
@@ -164,7 +164,7 @@ html[data-mode="light"] {
 
 /* ---- ACCENT: primary color ---- */
 
-/* Savix Flow — the default: Savix blue, lime as the secondary series. */
+/* Savix — the default: Savix blue, lime as the secondary series. */
 :root,
 html[data-theme="savix"] {
   --primary: #2563eb;

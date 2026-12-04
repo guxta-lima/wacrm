@@ -71,7 +71,7 @@ export const THEMES: ReadonlyArray<ThemeMeta> = [
   {
     id: "savix",
     name: "Savix",
-    tagline: "Savix Flow — navy, Savix blue and a lime accent.",
+    tagline: "Savix CRM — navy, Savix blue and a lime accent.",
     swatch: "#2563eb",
   },
   {

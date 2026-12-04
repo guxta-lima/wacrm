@@ -190,7 +190,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
           <Link href="/dashboard" className="flex items-center" aria-label={t("title")}>
             {/* eslint-disable-next-line @next/next/no-img-element -- static brand asset, fixed size */}
             <img
-              src="/brand/savix-flow-logo.png"
+              src="/brand/savix-crm-logo.png"
               alt={t("title")}
               width={132}
               height={48}
