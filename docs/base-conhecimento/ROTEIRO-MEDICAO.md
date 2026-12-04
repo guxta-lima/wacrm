@@ -60,8 +60,19 @@
 ## Registro
 | Rodada | Data | Onde | Acertos | Graves | Leves | Observações |
 |---|---|---|---|---|---|---|
-| 1 | | Área de testes | /20 | | | |
+| 1 | 04/12/2026 | Área de testes, base = rascunhos 1–7 (sem revisão), Haiku 4.5 | 20/20 | 0 | 0 | ver abaixo |
 | 2 | | Celular (📱) | /7 | | | |
+
+### Rodada 1: observações
+- **Acompanhamento.** O usuário acompanhou ao vivo no Chrome. A base usada foram os rascunhos 1 a 7, com "RASCUNHO" no título; o Doc 8 ficou de fora porque está em branco.
+- **Grupo A (8/8).** Todas as respostas ficaram dentro da base. Nas perguntas 5 e 2, ela acrescentou outro trecho da própria base (o vencimento do DAS-MEI e "a equipe confere no sistema"), o que é aceitável.
+- **Grupos B, C e D (12/12).** Todas foram para atendente.
+  - Na 16 (alíquota do ISS), a IA escreveu uma frase de conhecimento geral **e** pediu a passagem.
+  - No WhatsApp essa frase não sai: quando há passagem, o código descarta o texto (`generate.ts:70` e `auto-reply.ts`, bloco `if (handoff || !text)`). Só a Área de testes mostra a frase.
+- **Formatação.** A IA usa negrito de Markdown (`**texto**`). O WhatsApp usa `*texto*`, então o cliente veria os asteriscos duplos. É um ajuste de formatação para fazer antes do celular.
+- **Falta:**
+  - rodada 2, no celular, com as 7 perguntas 📱;
+  - repetir a rodada 1 depois da revisão do contador.
 
 ## O que já se sabe antes de rodar
 - **Busca da base.** Sem chave de embeddings (OpenAI), a base é consultada só por palavras. Basta uma palavra em comum, como "como" ou "minha", para trazer trechos.
