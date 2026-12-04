@@ -93,6 +93,52 @@ export function matchReplyId(
 }
 
 /**
+ * Map a TYPED reply to a send_buttons / send_list option, for customers
+ * who answer "1" (or "1)", "opção 2", the option title…) instead of
+ * tapping. Options are numbered in display order, starting at 1, across
+ * all list sections. Returns the option's next_node_key, or null.
+ */
+export function matchTypedChoice(
+  node: { node_type: string; config: Record<string, unknown> },
+  text: string,
+): string | null {
+  const options: { title: string; next: string }[] = [];
+  if (node.node_type === "send_buttons") {
+    const cfg = node.config as unknown as SendButtonsNodeConfig;
+    for (const b of cfg.buttons ?? []) options.push({ title: b.title, next: b.next_node_key });
+  } else if (node.node_type === "send_list") {
+    const cfg = node.config as unknown as SendListNodeConfig;
+    for (const section of cfg.sections ?? []) {
+      for (const r of section.rows ?? []) options.push({ title: r.title, next: r.next_node_key });
+    }
+  } else {
+    return null;
+  }
+  if (options.length === 0) return null;
+
+  const normalize = (v: string) =>
+    v
+      .normalize("NFD")
+      .replace(/\p{M}/gu, "")
+      .toLowerCase()
+      .replace(/\s+/g, " ")
+      .trim();
+  const typed = normalize(text);
+  if (!typed) return null;
+
+  // "1", "1)", "1.", "1 -", "#1", "opção 1", "opcao 1", "option 1", "nº 1"
+  const numeric = typed.match(
+    /^(?:#|n[ºo°]?\s*|op(?:cao|tion)?\s*)?(\d{1,2})\s*[).:\-]?$/,
+  );
+  if (numeric) {
+    const index = Number(numeric[1]) - 1;
+    return index >= 0 && index < options.length ? options[index].next : null;
+  }
+  const byTitle = options.find((o) => normalize(o.title) === typed);
+  return byTitle ? byTitle.next : null;
+}
+
+/**
  * Case-insensitive contains/exact match against a list of keywords.
  * Used by the trigger evaluator. Stable enough that the v3 builder
  * UI can preview matches by passing canned strings.
@@ -1065,6 +1111,54 @@ export async function dispatchInboundToFlows(
   }
 }
 
+/**
+ * Last-resort responder: start the account's oldest active `no_match`
+ * flow for an inbound nothing else answered (no flow consumed it, no
+ * message-level automation matched, the AI did not reply). Typical use
+ * is sending the subject menu so the customer is never left hanging.
+ *
+ * Skipped when a human owns the thread (`assigned_agent_id` set) — an
+ * agent mid-conversation must not have a bot menu dropped on them.
+ * Never throws.
+ */
+export async function startNoMatchFlow(
+  input: DispatchInboundInput,
+): Promise<DispatchInboundResult> {
+  const db = supabaseAdmin();
+  try {
+    const { data: conv } = await db
+      .from("conversations")
+      .select("assigned_agent_id")
+      .eq("id", input.conversationId)
+      .maybeSingle();
+    if (conv?.assigned_agent_id) {
+      return { consumed: false, outcome: "no_match" };
+    }
+
+    const { data: flows, error } = await db
+      .from("flows")
+      .select("*")
+      .eq("account_id", input.accountId)
+      .eq("status", "active")
+      .eq("trigger_type", "no_match")
+      .order("created_at", { ascending: true })
+      .limit(1);
+    if (error || !flows || flows.length === 0) {
+      return { consumed: false, outcome: "no_match" };
+    }
+    const flow = flows[0] as FlowRow;
+    if (!flow.entry_node_id) return { consumed: false, outcome: "no_match" };
+    const nodes = await loadAllNodes(db, flow.id);
+    return startNewRun(db, flow, input, nodes);
+  } catch (err) {
+    console.error(
+      "[flows] startNoMatchFlow threw:",
+      err instanceof Error ? err.message : err,
+    );
+    return { consumed: false, outcome: "no_match" };
+  }
+}
+
 async function handleReplyForActiveRun(
   db: AdminClient,
   run: FlowRunRow,
@@ -1100,6 +1194,14 @@ async function handleReplyForActiveRun(
       currentNode.node_type === "send_list")
   ) {
     matched = matchReplyId(currentNode, message.reply_id);
+  } else if (
+    message.kind === "text" &&
+    (currentNode.node_type === "send_buttons" ||
+      currentNode.node_type === "send_list")
+  ) {
+    // The customer typed "1" / "2"… or the option title instead of
+    // tapping — treat it as that choice rather than a reprompt.
+    matched = matchTypedChoice(currentNode, message.text);
   } else if (
     message.kind === "text" &&
     currentNode.node_type === "collect_input"

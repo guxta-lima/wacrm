@@ -6,6 +6,7 @@ const h = vi.hoisted(() => ({
   resumeAwaitingReply: vi.fn(),
   dispatchInboundToFlows: vi.fn(),
   dispatchInboundToAiReply: vi.fn(),
+  startNoMatchFlow: vi.fn(),
   dispatchWebhookEvent: vi.fn(),
   applyMessageStatus: vi.fn(),
   state: {
@@ -266,6 +267,7 @@ vi.mock('@/lib/automations/engine', () => ({
 }))
 vi.mock('@/lib/flows/engine', () => ({
   dispatchInboundToFlows: h.dispatchInboundToFlows,
+  startNoMatchFlow: h.startNoMatchFlow,
 }))
 vi.mock('@/lib/ai/auto-reply', () => ({
   dispatchInboundToAiReply: h.dispatchInboundToAiReply,
@@ -397,15 +399,16 @@ beforeEach(() => {
   })
   h.dispatchInboundToFlows.mockResolvedValue({ consumed: false })
   h.resumeAwaitingReply.mockResolvedValue(false)
-  h.dispatchInboundToAiReply.mockResolvedValue(undefined)
+  h.dispatchInboundToAiReply.mockResolvedValue(false)
+  h.startNoMatchFlow.mockResolvedValue({ consumed: false, outcome: 'no_match' })
   h.dispatchWebhookEvent.mockResolvedValue(undefined)
   h.applyMessageStatus.mockResolvedValue([])
   h.runAutomationsForTrigger.mockImplementation(() => {
     h.state.automationStarted++
-    return new Promise<void>((resolve) => {
+    return new Promise<{ matched: number; stopped: boolean }>((resolve) => {
       setTimeout(() => {
         h.state.automationCompleted++
-        resolve()
+        resolve({ matched: 0, stopped: false })
       }, 0)
     })
   })
@@ -1227,5 +1230,48 @@ describe('inbound webhook: first_inbound_message fires once', () => {
     h.state.messageUpsertResult = []
     await runWebhook()
     expect(h.state.firstInboundClaims).toBe(0)
+  })
+})
+
+describe('inbound webhook: rule results gate the AI and the no_match fallback', () => {
+  const contentTriggers = () =>
+    h.runAutomationsForTrigger.mock.calls
+      .map((call) => (call[0] as { triggerType: string }).triggerType)
+      .filter((t) => t === 'new_message_received' || t === 'keyword_match')
+
+  it('skips the AI and the fallback when a message-level automation matched', async () => {
+    h.runAutomationsForTrigger.mockImplementation(async (input: { triggerType: string }) =>
+      input.triggerType === 'keyword_match'
+        ? { matched: 1, stopped: false }
+        : { matched: 0, stopped: false },
+    )
+    await runWebhook()
+    expect(h.dispatchInboundToAiReply).not.toHaveBeenCalled()
+    expect(h.startNoMatchFlow).not.toHaveBeenCalled()
+  })
+
+  it('stops the remaining content triggers once an automation stops on match', async () => {
+    h.runAutomationsForTrigger.mockImplementation(async (input: { triggerType: string }) =>
+      input.triggerType === 'new_message_received'
+        ? { matched: 1, stopped: true }
+        : { matched: 0, stopped: false },
+    )
+    await runWebhook()
+    expect(contentTriggers()).toEqual(['new_message_received'])
+  })
+
+  it('starts the no_match flow when no rule matched and the AI did not reply', async () => {
+    h.runAutomationsForTrigger.mockResolvedValue({ matched: 0, stopped: false })
+    h.dispatchInboundToAiReply.mockResolvedValue(false)
+    await runWebhook()
+    expect(h.dispatchInboundToAiReply).toHaveBeenCalledTimes(1)
+    expect(h.startNoMatchFlow).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not start the no_match flow when the AI replied', async () => {
+    h.runAutomationsForTrigger.mockResolvedValue({ matched: 0, stopped: false })
+    h.dispatchInboundToAiReply.mockResolvedValue(true)
+    await runWebhook()
+    expect(h.startNoMatchFlow).not.toHaveBeenCalled()
   })
 })

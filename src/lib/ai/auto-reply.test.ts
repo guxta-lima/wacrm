@@ -158,12 +158,18 @@ describe('dispatchInboundToAiReply — eligibility gates', () => {
     expect(systemPrompt).toContain('Returns accepted within 30 days.')
   })
 
-  it('stands down when an active message-level automation exists', async () => {
+  it('still replies when the account has message-level automations (the caller skips only inbounds a rule matched)', async () => {
     h.state.autoResponders = [{ id: 'auto-1' }]
-    await dispatchInboundToAiReply(ARGS)
-    expect(h.generateReply).not.toHaveBeenCalled()
-    expect(h.engineSendText).not.toHaveBeenCalled()
-    expect(h.sendTypingIndicator).not.toHaveBeenCalled()
+    const replied = await dispatchInboundToAiReply(ARGS)
+    expect(h.generateReply).toHaveBeenCalled()
+    expect(h.engineSendText).toHaveBeenCalled()
+    expect(replied).toBe(true)
+  })
+
+  it('reports false when it does not send', async () => {
+    h.state.claim = false
+    const replied = await dispatchInboundToAiReply(ARGS)
+    expect(replied).toBe(false)
   })
 
   it('does not send when the atomic slot claim loses the race', async () => {

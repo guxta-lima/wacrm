@@ -49,7 +49,7 @@ interface DispatchArgs {
  */
 export async function dispatchInboundToAiReply(
   args: DispatchArgs,
-): Promise<void> {
+): Promise<boolean> {
   const {
     accountId,
     conversationId,
@@ -62,39 +62,29 @@ export async function dispatchInboundToAiReply(
     const db = supabaseAdmin()
 
     const config = await loadAiConfig(db, accountId)
-    if (!config || !config.autoReplyEnabled) return
+    if (!config || !config.autoReplyEnabled) return false
 
-    // Deterministic, user-configured responders win over the LLM — the
-    // caller already excludes messages a Flow consumed. Message-level
-    // automations (`new_message_received` / `keyword_match`) are
-    // dispatched independently for this same inbound and may send their
-    // own reply, so if the account has any active one we stand down to
-    // avoid double-texting the customer. (Relationship triggers like
-    // `first_inbound_message` don't count — they're not per-message
-    // auto-responders.)
-    const { data: autoResponders } = await db
-      .from('automations')
-      .select('id')
-      .eq('account_id', accountId)
-      .eq('is_active', true)
-      .in('trigger_type', ['new_message_received', 'keyword_match'])
-      .limit(1)
-    if (autoResponders && autoResponders.length > 0) return
+    // Deterministic, user-configured responders win over the LLM. The
+    // caller skips this dispatch for any inbound a Flow consumed or a
+    // message-level automation (`new_message_received` / `keyword_match`)
+    // actually matched, so the customer is never double-texted. Unlike
+    // the old account-wide stand-down, an inbound that no rule matched
+    // still gets the AI reply — rules decide, the AI covers the rest.
 
     const { data: conv, error: convErr } = await db
       .from('conversations')
       .select('assigned_agent_id, ai_autoreply_disabled, ai_reply_count')
       .eq('id', conversationId)
       .maybeSingle()
-    if (convErr || !conv) return
-    if (conv.assigned_agent_id) return // a human owns this thread
-    if (conv.ai_autoreply_disabled) return // handed off / turned off here
+    if (convErr || !conv) return false
+    if (conv.assigned_agent_id) return false // a human owns this thread
+    if (conv.ai_autoreply_disabled) return false // handed off / turned off here
     // Cheap early-out; the authoritative cap check is the atomic claim
     // below (this read can race a concurrent inbound).
-    if (conv.ai_reply_count >= config.autoReplyMaxPerConversation) return
+    if (conv.ai_reply_count >= config.autoReplyMaxPerConversation) return false
 
     const messages = await buildConversationContext(db, conversationId)
-    if (messages.length === 0) return
+    if (messages.length === 0) return false
 
     // Account-wide throttle on the shared BYO key. The per-conversation
     // cap bounds one thread; this bounds a burst across many threads (a
@@ -109,7 +99,7 @@ export async function dispatchInboundToAiReply(
       console.warn(
         `[ai auto-reply] account ${accountId} hit the per-account rate limit — skipping this inbound.`,
       )
-      return
+      return false
     }
 
     // Every gate has passed — we're committed to attempting a reply, so
@@ -181,14 +171,14 @@ export async function dispatchInboundToAiReply(
           .eq('id', conversationId)
           .is('assigned_agent_id', null)
       }
-      return
+      return false
     }
 
     if (
       inboundMessageId &&
       (await hasNewerInbound(db, conversationId, inboundMessageId))
     ) {
-      return
+      return false
     }
 
     // Atomically claim a reply slot: the cap check + increment happen in
@@ -209,9 +199,9 @@ export async function dispatchInboundToAiReply(
       // service role, or the migration not applied. Log it loudly: a
       // silent return makes "auto-reply never fires" undiagnosable.
       console.error('[ai auto-reply] claim_ai_reply_slot failed:', claimErr)
-      return
+      return false
     }
-    if (claimed !== true) return
+    if (claimed !== true) return false
 
     await engineSendText({
       accountId,
@@ -221,8 +211,10 @@ export async function dispatchInboundToAiReply(
       text,
       aiGenerated: true,
     })
+    return true
   } catch (err) {
     console.error('[ai auto-reply] dispatch failed:', err)
+    return false
   }
 }
 

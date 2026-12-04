@@ -122,6 +122,22 @@ describe("mergeFetchedPage", () => {
     ]);
   });
 
+  it("keeps a failed temp in time order when newer rows were fetched", () => {
+    const prev = [
+      msg("real-1", { created_at: at(1) }),
+      msg("temp-failed", { content_text: "lost", status: "failed", created_at: at(2) }),
+    ];
+    const fetched = [
+      msg("real-1", { created_at: at(1) }),
+      msg("real-3", { sender_type: "customer", created_at: at(3) }),
+    ];
+    expect(ids(mergeFetchedPage(prev, fetched, "conv-1"))).toEqual([
+      "real-1",
+      "temp-failed",
+      "real-3",
+    ]);
+  });
+
   it("drops a pending temp once the fetched page contains its row", () => {
     const prev = [msg("temp-1", { content_text: "hi", status: "sent", created_at: at(5) })];
     const fetched = [msg("real-9", { content_text: "hi", created_at: at(5) })];

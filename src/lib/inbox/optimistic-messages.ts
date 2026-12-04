@@ -87,7 +87,7 @@ export function mergeFetchedPage(
   const temps = local.filter(isTempMessage);
   const localReal = local.filter((m) => !isTempMessage(m));
   if (fetched.length === 0) {
-    return [...localReal, ...unmatchedTemps(temps, fetched)];
+    return chronological([...localReal, ...unmatchedTemps(temps, fetched)]);
   }
 
   const fetchedIds = new Set(fetched.map((m) => m.id));
@@ -102,7 +102,24 @@ export function mergeFetchedPage(
     (m) => !fetchedIds.has(m.id) && createdAtMs(m) > newestFetched,
   );
 
-  return [...olderKept, ...fetched, ...newerKept, ...unmatchedTemps(temps, fetched)];
+  return chronological([
+    ...olderKept,
+    ...fetched,
+    ...newerKept,
+    ...unmatchedTemps(temps, fetched),
+  ]);
+}
+
+/**
+ * Stable sort by `created_at`. A failed optimistic bubble used to be
+ * appended after the whole fetched page on resync, so it showed up below
+ * replies that arrived after it. Ties keep their input order.
+ */
+function chronological(list: Message[]): Message[] {
+  return list
+    .map((m, i) => ({ m, i, t: createdAtMs(m) }))
+    .sort((a, b) => (a.t - b.t) || (a.i - b.i))
+    .map((x) => x.m);
 }
 
 export function prependOlderMessages(prev: Message[], older: Message[]): Message[] {

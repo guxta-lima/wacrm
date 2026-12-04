@@ -41,6 +41,8 @@ export default function EditAutomationPage({
         trigger_type: body.automation.trigger_type as AutomationTriggerType,
         trigger_config: body.automation.trigger_config ?? {},
         is_active: !!body.automation.is_active,
+        priority: body.automation.priority ?? 100,
+        stop_on_match: !!body.automation.stop_on_match,
         steps: fromServerSteps((body.steps ?? []) as ServerStepNode[]),
       })
     }

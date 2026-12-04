@@ -654,6 +654,12 @@ export interface Automation {
   trigger_type: AutomationTriggerType;
   trigger_config: AutomationTriggerConfig;
   is_active: boolean;
+  /** Evaluation order among automations of the same trigger: lower runs
+   *  first; ties fall back to creation order (migration 061). */
+  priority?: number;
+  /** When true and this automation matches an inbound, no other
+   *  message-level automation runs for that same inbound (migration 061). */
+  stop_on_match?: boolean;
   execution_count: number;
   last_executed_at?: string | null;
   created_at: string;

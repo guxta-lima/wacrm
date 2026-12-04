@@ -61,15 +61,28 @@ export interface DispatchInput {
   context?: AutomationContext
 }
 
+/** What a dispatch did — lets the webhook decide whether the AI reply
+ *  and the "nothing answered" fallback should still run. */
+export interface DispatchResult {
+  /** Automations whose trigger matched (each was executed). */
+  matched: number
+  /** A matching automation had `stop_on_match`, so later ones (and later
+   *  message-level trigger types) must not run for this inbound. */
+  stopped: boolean
+}
+
+const NO_DISPATCH: DispatchResult = { matched: 0, stopped: false }
+
 /**
  * Fire all active automations matching the given trigger for an
- * account.
+ * account, in `priority` order (lower first, then oldest first).
  *
  * Must never throw — callers use fire-and-forget from the webhook.
  * All errors are caught and logged; per-automation failures are
  * recorded into automation_logs with status='failed'.
  */
-export async function runAutomationsForTrigger(input: DispatchInput): Promise<void> {
+export async function runAutomationsForTrigger(input: DispatchInput): Promise<DispatchResult> {
+  const result: DispatchResult = { matched: 0, stopped: false }
   try {
     const db = supabaseAdmin()
 
@@ -89,11 +102,11 @@ export async function runAutomationsForTrigger(input: DispatchInput): Promise<vo
         .maybeSingle()
       if (ownErr) {
         console.error('[automations] contact ownership check failed:', ownErr)
-        return
+        return NO_DISPATCH
       }
       if (!owned) {
         console.warn('[automations] contact not in account, refusing dispatch', input.contactId)
-        return
+        return NO_DISPATCH
       }
     }
 
@@ -112,14 +125,14 @@ export async function runAutomationsForTrigger(input: DispatchInput): Promise<vo
         .maybeSingle()
       if (convErr) {
         console.error('[automations] conversation ownership check failed:', convErr)
-        return
+        return NO_DISPATCH
       }
       if (!conv) {
         console.warn(
           '[automations] conversation not in account, refusing dispatch',
           input.context.conversation_id,
         )
-        return
+        return NO_DISPATCH
       }
     }
 
@@ -129,24 +142,32 @@ export async function runAutomationsForTrigger(input: DispatchInput): Promise<vo
       .eq('account_id', input.accountId)
       .eq('trigger_type', input.triggerType)
       .eq('is_active', true)
+      .order('priority', { ascending: true })
+      .order('created_at', { ascending: true })
 
     if (error) {
       console.error('[automations] fetch failed:', error)
-      return
+      return NO_DISPATCH
     }
-    if (!automations || automations.length === 0) return
+    if (!automations || automations.length === 0) return NO_DISPATCH
 
     for (const automation of automations as Automation[]) {
       if (!triggerMatches(automation, input.context)) continue
+      result.matched += 1
       try {
         await executeAutomation(automation, input)
       } catch (err) {
         console.error('[automations] execute failed:', automation.id, err)
       }
+      if (automation.stop_on_match) {
+        result.stopped = true
+        break
+      }
     }
   } catch (err) {
     console.error('[automations] dispatch failed:', err)
   }
+  return result
 }
 
 /**

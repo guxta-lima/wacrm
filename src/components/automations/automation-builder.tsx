@@ -106,6 +106,10 @@ export interface BuilderInitial {
   trigger_type: AutomationTriggerType
   trigger_config: Record<string, unknown>
   is_active: boolean
+  /** Lower runs first among automations matching the same message. */
+  priority?: number
+  /** A match ends message-level dispatch for that inbound. */
+  stop_on_match?: boolean
   steps: BuilderStep[]
 }
 
@@ -699,6 +703,8 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
         trigger_type: state.trigger_type,
         trigger_config: state.trigger_config,
         is_active: state.is_active,
+        priority: state.priority ?? 100,
+        stop_on_match: !!state.stop_on_match,
         steps: toApiSteps(state.steps),
       }
 
@@ -789,6 +795,36 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
               onConfigChange={(c) => patchTop("trigger_config", c)}
               t={t}
             />
+            <div className="z-10 mt-2 flex w-full max-w-[320px] flex-col gap-2 rounded-lg border border-border bg-card px-4 py-3 text-xs sm:w-80">
+              <label className="flex items-center justify-between gap-3">
+                <span className="text-muted-foreground" title={t("priorityHint")}>
+                  {t("priority")}
+                </span>
+                <input
+                  type="number"
+                  min={0}
+                  max={1000}
+                  value={state.priority ?? 100}
+                  onChange={(e) => {
+                    const n = Number.parseInt(e.target.value, 10)
+                    patchTop("priority", Number.isNaN(n) ? 100 : n)
+                  }}
+                  className="w-20 rounded-md border border-border bg-background px-2 py-1 text-right text-foreground"
+                  aria-describedby="automation-priority-hint"
+                />
+              </label>
+              <p id="automation-priority-hint" className="text-[11px] text-muted-foreground">
+                {t("priorityHint")}
+              </p>
+              <label className="flex items-center justify-between gap-3">
+                <span className="text-muted-foreground">{t("stopOnMatch")}</span>
+                <Switch
+                  checked={!!state.stop_on_match}
+                  onCheckedChange={(v) => patchTop("stop_on_match", !!v)}
+                  aria-label={t("stopOnMatch")}
+                />
+              </label>
+            </div>
             <StepList
               steps={state.steps}
               basePath={[]}

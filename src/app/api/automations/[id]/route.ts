@@ -106,6 +106,10 @@ export async function PATCH(
   ] as const) {
     if (k in body) update[k] = body[k]
   }
+  if (Number.isInteger(body.priority)) {
+    update.priority = Math.min(Math.max(body.priority as number, 0), 1000)
+  }
+  if (typeof body.stop_on_match === 'boolean') update.stop_on_match = body.stop_on_match
 
   // If this PATCH leaves the automation active (either explicitly
   // activating it OR editing an already-active one), validate the

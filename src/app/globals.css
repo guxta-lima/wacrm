@@ -92,65 +92,70 @@
 
 :root,
 html[data-mode="dark"] {
-  --background: oklch(0.13 0.01 260);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.18 0.01 260);
-  --card-2: oklch(0.205 0.01 260);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.18 0.01 260);
-  --popover-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.22 0.01 260);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.22 0.01 260);
-  --muted-foreground: oklch(0.65 0.01 260);
-  --accent: oklch(0.22 0.01 260);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.28 0.01 260);
-  --input: oklch(0.28 0.01 260);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.16 0.01 260);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.22 0.01 260);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(0.28 0.01 260);
-  --status-good: #0ca30c;
+  /* Savix Flow dark: deep navy surfaces (sampled from the Savix app). */
+  --background: #0c1526;
+  --foreground: #f1f5fb;
+  --card: #131e32;
+  --card-2: #18253d;
+  --card-foreground: #f1f5fb;
+  --popover: #131e32;
+  --popover-foreground: #f1f5fb;
+  --secondary: #1a2740;
+  --secondary-foreground: #f1f5fb;
+  --muted: #1a2740;
+  --muted-foreground: #94a3bb;
+  --accent: #1a2740;
+  --accent-foreground: #f1f5fb;
+  --destructive: oklch(0.637 0.237 25.331);
+  --border: #22314d;
+  --input: #22314d;
+  --chart-2: #9be22d;
+  --chart-3: #38bdf8;
+  --chart-4: #fbbf24;
+  --chart-5: #64748b;
+  --radius: 0.875rem;
+  --sidebar: #011a32;
+  --sidebar-foreground: #ffffff;
+  --sidebar-accent: #0f2c51;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #12304f;
+  --brand-lime: #9be22d;
+  --status-good: #22c55e;
   --status-warning: #fab219;
   --status-serious: #ec835a;
   --status-critical: #e05252;
 }
 
 html[data-mode="light"] {
-  --background: oklch(0.99 0.002 260);
-  --foreground: oklch(0.21 0.01 260);
-  --card: oklch(1 0 0);
-  --card-2: oklch(0.985 0.002 260);
-  --card-foreground: oklch(0.21 0.01 260);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.01 260);
-  --secondary: oklch(0.967 0.003 260);
-  --secondary-foreground: oklch(0.25 0.01 260);
-  --muted: oklch(0.967 0.003 260);
-  --muted-foreground: oklch(0.52 0.015 260);
-  --accent: oklch(0.96 0.004 260);
-  --accent-foreground: oklch(0.25 0.01 260);
+  /* Savix Flow light: cool gray canvas, white rounded cards, navy text. */
+  --background: #f4f7fb;
+  --foreground: #0b1a33;
+  --card: #ffffff;
+  --card-2: #f8fafd;
+  --card-foreground: #0b1a33;
+  --popover: #ffffff;
+  --popover-foreground: #0b1a33;
+  --secondary: #eef2f8;
+  --secondary-foreground: #0b1a33;
+  --muted: #eef2f8;
+  --muted-foreground: #5b6b84;
+  --accent: #eef2f8;
+  --accent-foreground: #0b1a33;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0.004 260);
-  --input: oklch(0.922 0.004 260);
-  --chart-2: oklch(0.6 0.1 260);
-  --chart-3: oklch(0.7 0.06 260);
-  --chart-4: oklch(0.8 0.04 260);
-  --chart-5: oklch(0.87 0.03 260);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0.002 260);
-  --sidebar-foreground: oklch(0.21 0.01 260);
-  --sidebar-accent: oklch(0.96 0.004 260);
-  --sidebar-accent-foreground: oklch(0.25 0.01 260);
-  --sidebar-border: oklch(0.922 0.004 260);
+  --border: #e3e8f0;
+  --input: #d9e0eb;
+  --chart-2: #65a30d;
+  --chart-3: #0ea5e9;
+  --chart-4: #f59e0b;
+  --chart-5: #94a3b8;
+  --radius: 0.875rem;
+  /* The Savix sidebar stays navy in light mode too. */
+  --sidebar: #011a32;
+  --sidebar-foreground: #ffffff;
+  --sidebar-accent: #0f2c51;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #12304f;
+  --brand-lime: #65a30d;
   --status-good: #0b7f0b;
   --status-warning: #946100;
   --status-serious: #c2532a;
@@ -159,7 +164,32 @@ html[data-mode="light"] {
 
 /* ---- ACCENT: primary color ---- */
 
+/* Savix Flow — the default: Savix blue, lime as the secondary series. */
 :root,
+html[data-theme="savix"] {
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --primary-hover: #1d4fd8;
+  --primary-soft: rgb(37 99 235 / 0.1);
+  --primary-soft-2: rgb(37 99 235 / 0.18);
+  --ring: #2563eb;
+  --chart-1: #2563eb;
+  --sidebar-primary: #3b82f6;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-ring: #3b82f6;
+}
+
+/* Dark mode lifts the blue so it reads on navy (Savix uses ~#5095fc). */
+:root[data-mode="dark"][data-theme="savix"],
+html[data-mode="dark"][data-theme="savix"] {
+  --primary: #4f8ffb;
+  --primary-hover: #6aa2fc;
+  --primary-soft: rgb(79 143 251 / 0.14);
+  --primary-soft-2: rgb(79 143 251 / 0.24);
+  --ring: #4f8ffb;
+  --chart-1: #4f8ffb;
+}
+
 html[data-theme="violet"] {
   --primary: oklch(0.526 0.247 293);
   --primary-foreground: oklch(0.985 0 0);
@@ -227,6 +257,20 @@ html[data-theme="rose"] {
   --sidebar-primary: oklch(0.645 0.22 16);
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-ring: oklch(0.645 0.22 16);
+}
+
+/* Savix sidebar: always navy with light text, in both modes. Re-scopes
+ * the neutral tokens the sidebar markup already uses (foreground,
+ * muted, border…) instead of rewriting every class in it. */
+.savix-sidebar {
+  --background: var(--sidebar);
+  --card: var(--sidebar);
+  --foreground: var(--sidebar-foreground);
+  --muted: var(--sidebar-accent);
+  --muted-foreground: #b6c3d8;
+  --border: var(--sidebar-border);
+  background-color: var(--sidebar);
+  color: var(--sidebar-foreground);
 }
 
 @layer base {

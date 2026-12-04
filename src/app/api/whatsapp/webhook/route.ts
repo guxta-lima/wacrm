@@ -20,7 +20,7 @@ import {
 } from '@/lib/whatsapp/webhook-signature'
 import { readCappedBody } from '@/lib/whatsapp/webhook-body'
 import { resumeAwaitingReply, runAutomationsForTrigger } from '@/lib/automations/engine'
-import { dispatchInboundToFlows } from '@/lib/flows/engine'
+import { dispatchInboundToFlows, startNoMatchFlow } from '@/lib/flows/engine'
 import { dispatchInboundToAiReply } from '@/lib/ai/auto-reply'
 import { dispatchWebhookEvent } from '@/lib/webhooks/deliver'
 import {
@@ -912,8 +912,17 @@ async function processMessage(
   // logging zero steps. `runAutomationsForTrigger` owns its own try/catch
   // and never throws; the `.catch` is belt-and-braces so one trigger
   // type's failure can't skip the rest of the loop.
+  // Content-level triggers whose match means "a rule answered this
+  // message": the AI stays quiet for it and the no_match fallback does
+  // not fire. `stopped` (an automation with stop_on_match) ends the
+  // content-level dispatch so one message never gets two rule answers.
+  let automationMatched = false
   for (const triggerType of automationTriggers) {
-    await runAutomationsForTrigger({
+    const isContentTrigger =
+      triggerType === 'new_message_received' ||
+      triggerType === 'keyword_match' ||
+      triggerType === 'interactive_reply'
+    const dispatch = await runAutomationsForTrigger({
       accountId,
       triggerType,
       contactId: contactRecord.id,
@@ -924,16 +933,28 @@ async function processMessage(
         // trigger's exact-id match.
         interactive_reply_id: interactiveReplyId ?? undefined,
       },
-    }).catch((err) => console.error('[automations] dispatch failed:', err))
+    }).catch((err) => {
+      console.error('[automations] dispatch failed:', err)
+      return { matched: 0, stopped: false }
+    })
+    if (isContentTrigger && dispatch.matched > 0) automationMatched = true
+    if (isContentTrigger && dispatch.stopped) break
   }
 
-  // AI auto-reply. Runs only for plain-text inbound the deterministic
-  // flow runner did NOT consume (flows win over the LLM), and only when
-  // the account has enabled it. Awaited inside `after()` (same reason as
-  // the webhook dispatch below); `dispatchInboundToAiReply` owns its
-  // eligibility gates + try/catch and never throws.
-  if (!contentConsumed && !interactiveReplyId && inboundText.trim()) {
-    await dispatchInboundToAiReply({
+  // AI auto-reply. Runs only for plain-text inbound that no flow, waiting
+  // automation or matching message-level automation answered (rules win
+  // over the LLM), and only when the account has enabled it. Awaited
+  // inside `after()` (same reason as the webhook dispatch below);
+  // `dispatchInboundToAiReply` owns its eligibility gates + try/catch and
+  // never throws.
+  let aiReplied = false
+  if (
+    !contentConsumed &&
+    !automationMatched &&
+    !interactiveReplyId &&
+    inboundText.trim()
+  ) {
+    aiReplied = await dispatchInboundToAiReply({
       accountId,
       conversationId: conversation.id,
       contactId: contactRecord.id,
@@ -941,6 +962,31 @@ async function processMessage(
       // Lets the bot show "typing…" (and mark the message read) while
       // the reply is generated.
       inboundMessageId: message.id,
+    })
+  }
+
+  // Nothing answered → start the account's `no_match` flow (e.g. the
+  // subject menu) so the customer is never left without a reply. The
+  // engine skips it when a human owns the thread. Never throws.
+  if (
+    !contentConsumed &&
+    !automationMatched &&
+    !aiReplied &&
+    (inboundText.trim() || interactiveReplyId)
+  ) {
+    await startNoMatchFlow({
+      accountId,
+      userId: configOwnerUserId,
+      contactId: contactRecord.id,
+      conversationId: conversation.id,
+      message: interactiveReplyId
+        ? {
+            kind: 'interactive_reply',
+            reply_id: interactiveReplyId,
+            reply_title: contentText ?? '',
+            meta_message_id: message.id,
+          }
+        : { kind: 'text', text: inboundText, meta_message_id: message.id },
     })
   }
 

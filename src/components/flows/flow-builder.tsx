@@ -304,6 +304,9 @@ function TriggerPanel({
               <SelectItem value="manual">
                 {t('triggerManualTitle')}
               </SelectItem>
+              <SelectItem value="no_match">
+                {t('triggerNoMatchTitle')}
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>

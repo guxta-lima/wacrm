@@ -88,6 +88,7 @@ vi.mock("./meta-send", () => ({
 import {
   dispatchInboundToFlows,
   matchReplyId,
+  matchTypedChoice,
   matchesKeywordTrigger,
   isAutoAdvancing,
   isSuspending,
@@ -624,5 +625,52 @@ describe("send_buttons / send_list interpolate {{vars.*}} (#553)", () => {
         }),
       }),
     );
+  });
+});
+
+describe("matchTypedChoice", () => {
+  const list = {
+    node_type: "send_list",
+    config: {
+      sections: [
+        {
+          title: "A",
+          rows: [
+            { id: "r1", title: "Departamento Pessoal", next_node_key: "pessoal" },
+            { id: "r2", title: "Fiscal", next_node_key: "fiscal" },
+          ],
+        },
+        { title: "B", rows: [{ id: "r3", title: "Societário", next_node_key: "soc" }] },
+      ],
+    },
+  };
+  const buttons = {
+    node_type: "send_buttons",
+    config: {
+      buttons: [
+        { id: "b1", title: "Sim", next_node_key: "yes" },
+        { id: "b2", title: "Não", next_node_key: "no" },
+      ],
+    },
+  };
+
+  it("maps a typed number to the option in display order across sections", () => {
+    expect(matchTypedChoice(list, "1")).toBe("pessoal");
+    expect(matchTypedChoice(list, " 3 ")).toBe("soc");
+    expect(matchTypedChoice(list, "2)")).toBe("fiscal");
+    expect(matchTypedChoice(list, "opção 2")).toBe("fiscal");
+    expect(matchTypedChoice(buttons, "#2")).toBe("no");
+  });
+
+  it("maps the option title, ignoring case and accents", () => {
+    expect(matchTypedChoice(list, "societario")).toBe("soc");
+    expect(matchTypedChoice(buttons, "NAO")).toBe("no");
+  });
+
+  it("returns null for out-of-range numbers, free text and other node types", () => {
+    expect(matchTypedChoice(list, "0")).toBeNull();
+    expect(matchTypedChoice(list, "4")).toBeNull();
+    expect(matchTypedChoice(list, "quero falar do imposto")).toBeNull();
+    expect(matchTypedChoice({ node_type: "send_message", config: {} }, "1")).toBeNull();
   });
 });
