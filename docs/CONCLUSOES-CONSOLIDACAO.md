@@ -73,3 +73,37 @@ Somam-se a isso as rodadas no celular do gestor e os blocos que faltam da Fase 1
 - CRM: `docs/ESPEC-CLIENTE-SEM-RESPOSTA.md`, `docs/ROTEIRO-ACEITE-CLIENTE-SEM-RESPOSTA.md`, `docs/PASSAGEM-SAVIXFLOW.md` (histórico).
 - SavixFlow: `auditoria-completa/fase4-01-cruzamento-cliente-sem-resposta.md`, `fase4-02-cruzamento-ecossistema-agentes.md`, `fase3-06-sintese.md`.
 - Ecossistema: `J:\DEV\projetos\salud\ecossistema-agentes\docs\ecossistema-agentes\INDEX.md`.
+
+## Plano da semana (04/12 a 09/12/2026), em consenso com o agente do SavixFlow
+
+**Quem faz o quê**
+- **Equipe do SavixFlow** (canvas Maestri do gestor; só o Coordenador faz commit):
+  - Bússola: E1, E4 e E5 (motor);
+  - Mensageiro: E2 e E3 (canal);
+  - Vitral: tela da E3 e E7;
+  - Alicerce: backup e publicação;
+  - Sentinela: roteiros.
+  - O recado com E1 a E7 já está com o Coordenador (`RECADO-COORDENADOR-MES-SEM-RESPOSTA.md`).
+- **Agente do SavixFlow** (consultor do gestor): só leitura. Confere git, CI, VPS e hml, e audita.
+- **Agente do CRM** (opção A, sem escrever no repositório do SavixFlow):
+  - (a) testes de aceite de E4 e E5 no formato da suíte deles (`node:test`, em `test/`), entregues como **arquivo** para o Coordenador colar;
+  - (b) desenho da mídia da E3 a partir do CRM: download antes de a URL da Meta expirar, tipos, limites de tamanho e player;
+  - (c) revisão de diffs quando o gestor pedir;
+  - (d) roteiro de cada rodada de celular.
+- **Gestor:**
+  - leva os arquivos ao Coordenador e autoriza cada publicação;
+  - roda os blocos no celular;
+  - faz a medição manual da última semana;
+  - cria a chave do laboratório.
+
+**Calendário**
+
+| Dia | Entrega |
+|---|---|
+| sex 04 – seg 07 | E1 (pode levar o dia inteiro: a suíte do hotfix ainda não fechou), E4 e E5. Publicação conjunta na hml. Blocos 31 a 36. |
+| ter 08 | E2. |
+| até qua 09 (meta esticada) | E3, publicada junto com a E2. Blocos 8b, 28 a 30 e 37. |
+
+Cada publicação passa pelo portão (`npm test` verde, trava de cobertura), com backup antes e aviso ao gestor.
+
+**Critério de pronto:** blocos 8b e 28 a 37 passando no celular do gestor. **Mínimo da semana**, se a E3 escorregar: blocos 31 a 37.
