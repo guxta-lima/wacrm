@@ -4,11 +4,15 @@ import { buildConversationContext } from './context'
 
 /** Minimal fake matching the query chain in buildConversationContext:
  *  from().select().eq().eq().order().limit() → { data, error }. */
-function fakeDb(rows: unknown[]): SupabaseClient {
+function fakeDb(rows: unknown[], gteCalls: unknown[][] = []): SupabaseClient {
   const chain = {
     from: () => chain,
     select: () => chain,
     eq: () => chain,
+    gte: (...args: unknown[]) => {
+      gteCalls.push(args)
+      return chain
+    },
     order: () => chain,
     limit: () => Promise.resolve({ data: rows, error: null }),
   }
@@ -49,5 +53,22 @@ describe('buildConversationContext', () => {
       'conv-1',
     )
     expect(out).toEqual([{ role: 'user', content: 'real' }])
+  })
+
+  it('reads only the current atendimento when a start is given', async () => {
+    const gteCalls: unknown[][] = []
+    await buildConversationContext(
+      fakeDb([], gteCalls),
+      'conv-1',
+      20,
+      '2026-12-04T18:00:00.000Z',
+    )
+    expect(gteCalls).toEqual([['created_at', '2026-12-04T18:00:00.000Z']])
+  })
+
+  it('reads the whole conversation without a start', async () => {
+    const gteCalls: unknown[][] = []
+    await buildConversationContext(fakeDb([], gteCalls), 'conv-1')
+    expect(gteCalls).toEqual([])
   })
 })

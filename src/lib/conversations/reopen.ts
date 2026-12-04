@@ -19,6 +19,9 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 export async function reopenClosedConversation(
   db: SupabaseClient,
   conversation: { id: string; status?: string | null },
+  /** When the customer message that re-opens the thread was received;
+   *  the AI reads the conversation from here on. */
+  since: string = new Date().toISOString(),
 ): Promise<boolean> {
   // Nothing to do for open/pending threads, which is the common case —
   // skipping the round trip keeps inbound processing as cheap as it was.
@@ -37,6 +40,7 @@ export async function reopenClosedConversation(
       ai_reply_count: 0,
       ai_handoff_summary: null,
       assigned_agent_id: null,
+      ai_context_since: since,
     })
     .eq('id', conversation.id)
     // Re-checked in SQL, not just in the `if` above: the caller's row was

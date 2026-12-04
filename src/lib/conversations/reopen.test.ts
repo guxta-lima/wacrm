@@ -61,12 +61,17 @@ describe('reopenClosedConversation', () => {
 
   it('starts a new atendimento for the AI auto-reply', async () => {
     const { client, calls } = stubClient()
-    await reopenClosedConversation(client, { id: 'conv-1', status: 'closed' })
+    await reopenClosedConversation(
+      client,
+      { id: 'conv-1', status: 'closed' },
+      '2026-12-04T18:00:00.000Z',
+    )
     expect(calls[0].payload).toMatchObject({
       ai_autoreply_disabled: false,
       ai_reply_count: 0,
       ai_handoff_summary: null,
       assigned_agent_id: null,
+      ai_context_since: '2026-12-04T18:00:00.000Z',
     })
   })
 

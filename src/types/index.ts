@@ -194,6 +194,8 @@ export interface Conversation {
    */
   ai_autoreply_disabled?: boolean;
   ai_reply_count?: number;
+  /** Start of the current atendimento: the AI reads messages from here. */
+  ai_context_since?: string | null;
   ai_handoff_summary?: string | null;
 }
 

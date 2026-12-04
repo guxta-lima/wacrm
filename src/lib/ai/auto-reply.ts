@@ -75,14 +75,19 @@ export async function dispatchInboundToAiReply(
 
     const { data: conv, error: convErr } = await db
       .from('conversations')
-      .select('assigned_agent_id, ai_autoreply_disabled, ai_reply_count')
+      .select('assigned_agent_id, ai_autoreply_disabled, ai_reply_count, ai_context_since')
       .eq('id', conversationId)
       .maybeSingle()
     if (convErr || !conv) return false
     if (conv.assigned_agent_id) return false // a human owns this thread
     if (conv.ai_autoreply_disabled) return false // handed off / turned off here
 
-    const messages = await buildConversationContext(db, conversationId)
+    const messages = await buildConversationContext(
+      db,
+      conversationId,
+      undefined,
+      conv.ai_context_since ?? null,
+    )
     if (messages.length === 0) return false
 
     const handOff = () =>

@@ -256,6 +256,22 @@ describe('dispatchInboundToAiReply — eligibility gates', () => {
     expect(h.state.updatePayload?.ai_handoff_summary).toContain('3')
   })
 
+  it('reads the transcript from the start of the current atendimento', async () => {
+    h.state.conv = {
+      assigned_agent_id: null,
+      ai_autoreply_disabled: false,
+      ai_reply_count: 0,
+      ai_context_since: '2026-12-04T18:00:00.000Z',
+    }
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.buildConversationContext).toHaveBeenCalledWith(
+      expect.anything(),
+      'conv-1',
+      undefined,
+      '2026-12-04T18:00:00.000Z',
+    )
+  })
+
   it('does not hand off below the cap', async () => {
     h.state.conv = {
       assigned_agent_id: null,

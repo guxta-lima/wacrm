@@ -15,17 +15,23 @@ interface DbMessage {
  *
  * Ordered oldest-first (chronological) so the transcript reads
  * naturally and the most recent customer message lands last.
+ *
+ * `since` (the conversation's `ai_context_since`) limits the transcript
+ * to the current atendimento; null reads the whole conversation.
  */
 export async function buildConversationContext(
   db: SupabaseClient,
   conversationId: string,
   limit: number = aiContextMessageLimit(),
+  since: string | null = null,
 ): Promise<ChatMessage[]> {
-  const { data, error } = await db
+  let query = db
     .from('messages')
     .select('sender_type, content_text')
     .eq('conversation_id', conversationId)
     .eq('content_type', 'text')
+  if (since) query = query.gte('created_at', since)
+  const { data, error } = await query
     .order('created_at', { ascending: false })
     .limit(limit)
 

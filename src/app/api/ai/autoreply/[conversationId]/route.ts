@@ -84,6 +84,9 @@ export async function POST(request: Request, { params }: Params) {
       // a human choosing to re-engage the assistant.
       update.ai_reply_count = 0
       update.ai_handoff_summary = null
+      // The bot picks the thread up from here: earlier messages (often the
+      // reason it handed off) must not steer its next answer.
+      update.ai_context_since = new Date().toISOString()
     }
 
     const { error: upErr } = await supabase
