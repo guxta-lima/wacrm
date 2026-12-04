@@ -96,6 +96,14 @@
   - a IA lê só o atendimento atual;
   - toda passagem avisa o cliente.
 
+### Trava de fatos fora da base (04/12/2026)
+- **O problema.** Só proibir na instrução (be93a88) não bastou: em 5 rodadas de "o das vence que dia?", o Haiku ainda deduziu "janeiro vence em 20 de fevereiro" numa delas.
+- **A trava** (09076f6). No modo só com a base, a resposta cujos números ou nomes de mês não estão escritos no trecho não é enviada, e a conversa vai para atendente. A Área de testes mostra o mesmo resultado.
+- **Conferência.**
+  - A rodada com o exemplo deduzido foi barrada e passou para atendente.
+  - As outras 4 rodadas e as 7 perguntas da base continuaram respondidas.
+- **Regra para o SavixFlow:** conferência por código depois do modelo, não só pela instrução.
+
 ### Retorno do SavixFlow (04/12/2026)
 - **Onde entra.** Vira uma fase própria, "IA responde com a base aprovada", que começa depois de E1–E5 aceitas e do número real no ar. Neste mês a IA do SavixFlow só classifica.
 - **O que já vale agora.**
