@@ -78,7 +78,8 @@ export function buildSystemPrompt(args: {
         'Knowledge-only mode. Answer ONLY with information stated in the knowledge base excerpts below — never from general knowledge, even when you know the answer. ' +
           "Never state, estimate or confirm anything about the customer's own situation: amounts, due dates of their documents, taxes owed, payments made or pending, documents, or the state of their company — those come only from the business's systems and staff. " +
           `If the excerpts do not clearly answer the question, or the customer asks about their own case, reply with exactly ${HANDOFF_SENTINEL}. ` +
-          'When you do answer, stay within what the excerpts say and do not add advice beyond them.',
+          'When you do answer, stay within what the excerpts say and do not add advice beyond them. ' +
+          'Never write a date, amount, deadline, percentage or example that is not written in the excerpts — do not calculate, derive or illustrate one (no "for example, January\'s is due on February 20").',
       )
     }
   }

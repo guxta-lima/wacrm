@@ -13,6 +13,7 @@ describe('knowledge-only mode', () => {
     expect(strict).toContain('Knowledge-only mode')
     expect(strict).toContain('never from general knowledge')
     expect(strict).toContain(HANDOFF_SENTINEL)
+    expect(strict).toContain('Never write a date, amount, deadline')
     const draft = buildSystemPrompt({ userPrompt: null, mode: 'draft', knowledge: ['k'], knowledgeOnly: true })
     expect(draft).not.toContain('Knowledge-only mode')
     const off = buildSystemPrompt({ userPrompt: null, mode: 'auto_reply', knowledge: ['k'] })
