@@ -76,6 +76,7 @@ export function AiConfig() {
   const [autoReplyEnabled, setAutoReplyEnabled] = useState(false);
   const [maxPerConversation, setMaxPerConversation] = useState(3);
   const [knowledgeOnly, setKnowledgeOnly] = useState(false);
+  const [handoffMessage, setHandoffMessage] = useState('');
   // Empty string = leave unassigned (shared queue).
   const [handoffAgentId, setHandoffAgentId] = useState('');
   const [members, setMembers] = useState<AccountMember[]>([]);
@@ -106,6 +107,7 @@ export function AiConfig() {
         setMaxPerConversation(data.auto_reply_max_per_conversation ?? 3);
         setHandoffAgentId(data.handoff_agent_id ?? '');
         setKnowledgeOnly(data.knowledge_only === true);
+        setHandoffMessage(data.handoff_message ?? '');
         setHasStoredKey(Boolean(data.has_key));
         setApiKey(data.has_key ? MASKED_KEY : '');
         setKeyEdited(false);
@@ -160,6 +162,7 @@ export function AiConfig() {
     auto_reply_max_per_conversation: maxPerConversation,
     handoff_agent_id: handoffAgentId || null,
     knowledge_only: knowledgeOnly,
+    handoff_message: handoffMessage,
   });
 
   const handleTest = async () => {
@@ -535,6 +538,21 @@ export function AiConfig() {
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="ai-handoff-message">{t('handoffMessage')}</Label>
+              <p className="text-xs text-muted-foreground">
+                {t('handoffMessageDesc')}
+              </p>
+              <Textarea
+                id="ai-handoff-message"
+                value={handoffMessage}
+                onChange={(e) => setHandoffMessage(e.target.value.slice(0, 500))}
+                placeholder={t('handoffMessagePlaceholder')}
+                rows={2}
+                disabled={disabled || !autoReplyEnabled}
+              />
             </div>
           </CardContent>
         </Card>

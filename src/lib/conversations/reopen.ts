@@ -26,7 +26,18 @@ export async function reopenClosedConversation(
 
   const { error } = await db
     .from('conversations')
-    .update({ status: 'open', updated_at: new Date().toISOString() })
+    // A closed thread that the customer writes to again is a new
+    // atendimento: the AI auto-reply gets its pause lifted, a fresh reply
+    // budget and no assignee, so the bot (and the routing rules) take it
+    // from the start instead of staying muted from the last handoff.
+    .update({
+      status: 'open',
+      updated_at: new Date().toISOString(),
+      ai_autoreply_disabled: false,
+      ai_reply_count: 0,
+      ai_handoff_summary: null,
+      assigned_agent_id: null,
+    })
     .eq('id', conversation.id)
     // Re-checked in SQL, not just in the `if` above: the caller's row was
     // read earlier in the request, so two concurrent inbound deliveries

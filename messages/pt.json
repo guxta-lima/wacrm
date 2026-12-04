@@ -2235,7 +2235,10 @@
       "baseUrlHint": "URL base da API compatível com OpenAI, por exemplo https://api.groq.com/openai/v1. O caminho /chat/completions é adicionado automaticamente, a menos que você informe esse caminho.",
       "missingBaseUrl": "Informe a URL base da API compatível com OpenAI.",
       "knowledgeOnly": "Responder só com a base de conhecimento",
-      "knowledgeOnlyDesc": "A IA só responde o que está na base aprovada. Sem trecho da base, ou se o cliente perguntar sobre o próprio caso (valores, guias, pagamentos, documentos), ela passa para um atendente."
+      "knowledgeOnlyDesc": "A IA só responde o que está na base aprovada. Sem trecho da base, ou se o cliente perguntar sobre o próprio caso (valores, guias, pagamentos, documentos), ela passa para um atendente.",
+      "handoffMessage": "Aviso ao passar para atendente",
+      "handoffMessageDesc": "Mensagem que o cliente recebe quando a IA passa a conversa para a equipe. Deixe em branco para não avisar.",
+      "handoffMessagePlaceholder": "Ex.: Vou passar sua mensagem para um atendente da equipe. Já já alguém te responde por aqui."
     },
     "aiKnowledge": {
       "loadFailed": "Falha ao carregar a base de conhecimento",

@@ -87,8 +87,12 @@ export async function dispatchInboundToAiReply(
 
     const handOff = () =>
       handOffToHuman(db, {
+        accountId,
         conversationId,
+        contactId,
+        configOwnerUserId,
         handoffAgentId: config.handoffAgentId,
+        handoffMessage: config.handoffMessage ?? null,
         messages,
         replyCount: conv.ai_reply_count ?? 0,
       })
@@ -229,13 +233,18 @@ export async function dispatchInboundToAiReply(
  * the configured handoff agent — null leaves it in the shared queue —
  * and (c) leave a short internal note so whoever picks it up has
  * context. Assigning fires the `on_conversation_assigned` trigger, which
- * notifies the agent.
+ * notifies the agent. When the account set a handoff notice, the
+ * customer gets it so the thread doesn't just go quiet.
  */
 async function handOffToHuman(
   db: ReturnType<typeof supabaseAdmin>,
   args: {
+    accountId: string
     conversationId: string
+    contactId: string
+    configOwnerUserId: string
     handoffAgentId: string | null
+    handoffMessage: string | null
     messages: Awaited<ReturnType<typeof buildConversationContext>>
     replyCount: number
   },
@@ -254,6 +263,22 @@ async function handOffToHuman(
       .update({ assigned_agent_id: handoffAgentId })
       .eq('id', conversationId)
       .is('assigned_agent_id', null)
+  }
+  if (args.handoffMessage) {
+    // Best-effort: the thread is already routed, so a failed notice must
+    // not undo the handoff.
+    try {
+      await engineSendText({
+        accountId: args.accountId,
+        userId: args.configOwnerUserId,
+        conversationId,
+        contactId: args.contactId,
+        text: args.handoffMessage,
+        aiGenerated: true,
+      })
+    } catch (err) {
+      console.warn('[ai auto-reply] handoff notice failed (continuing):', err)
+    }
   }
 }
 

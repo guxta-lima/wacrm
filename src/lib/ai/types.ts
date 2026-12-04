@@ -35,6 +35,9 @@ export interface AiConfig {
    *  off without calling the model; general knowledge and anything about
    *  the customer's own amounts, payments or documents → hand off. */
   knowledgeOnly: boolean
+  /** Notice sent to the customer when auto-reply hands the thread to a
+   *  human. Null or absent → no notice. */
+  handoffMessage?: string | null
 }
 
 /** A single conversation turn in the shape both providers accept. */

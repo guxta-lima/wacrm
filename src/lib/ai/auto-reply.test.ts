@@ -377,6 +377,52 @@ describe('dispatchInboundToAiReply — handoff', () => {
   })
 })
 
+describe('dispatchInboundToAiReply — handoff notice', () => {
+  const NOTICE = 'Vou passar para um atendente da equipe.'
+
+  it('tells the customer when the model hands off', async () => {
+    h.loadAiConfig.mockResolvedValue(aiConfig({ handoffMessage: NOTICE }))
+    h.generateReply.mockResolvedValue({ text: 'parcial', handoff: true })
+    const replied = await dispatchInboundToAiReply(ARGS)
+    expect(replied).toBe(false)
+    expect(h.engineSendText).toHaveBeenCalledTimes(1)
+    expect(h.engineSendText).toHaveBeenCalledWith(
+      expect.objectContaining({ conversationId: 'conv-1', text: NOTICE }),
+    )
+    expect(h.state.updatePayload).toMatchObject({ ai_autoreply_disabled: true })
+  })
+
+  it('tells the customer when the reply cap is reached', async () => {
+    h.loadAiConfig.mockResolvedValue(aiConfig({ handoffMessage: NOTICE }))
+    h.state.conv = {
+      assigned_agent_id: null,
+      ai_autoreply_disabled: false,
+      ai_reply_count: 3,
+    }
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.engineSendText).toHaveBeenCalledWith(
+      expect.objectContaining({ text: NOTICE }),
+    )
+  })
+
+  it('keeps the handoff when the notice fails to send', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    h.loadAiConfig.mockResolvedValue(aiConfig({ handoffMessage: NOTICE }))
+    h.generateReply.mockResolvedValue({ text: '', handoff: true })
+    h.engineSendText.mockRejectedValue(new Error('Meta 400'))
+    const replied = await dispatchInboundToAiReply(ARGS)
+    expect(replied).toBe(false)
+    expect(h.state.updatePayload).toMatchObject({ ai_autoreply_disabled: true })
+    warn.mockRestore()
+  })
+
+  it('stays silent when no notice is configured', async () => {
+    h.generateReply.mockResolvedValue({ text: '', handoff: true })
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.engineSendText).not.toHaveBeenCalled()
+  })
+})
+
 describe('dispatchInboundToAiReply — knowledge-only mode', () => {
   it('hands off without calling the model when no excerpt matches', async () => {
     h.loadAiConfig.mockResolvedValue(aiConfig({ knowledgeOnly: true, handoffAgentId: 'agent-7' }))

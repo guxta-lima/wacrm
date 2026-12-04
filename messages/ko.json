@@ -2235,7 +2235,10 @@
       "baseUrlHint": "OpenAI 호환 API의 기본 URL입니다. 예: https://api.groq.com/openai/v1. /chat/completions 경로는 직접 입력하지 않는 경우 자동으로 추가됩니다.",
       "missingBaseUrl": "OpenAI 호환 API의 기본 URL을 입력하세요.",
       "knowledgeOnly": "지식 베이스로만 답변",
-      "knowledgeOnlyDesc": "AI는 승인된 지식 베이스에 있는 내용만 답변합니다. 일치하는 내용이 없거나 고객이 본인의 금액, 결제, 문서 등을 묻는 경우 상담원에게 넘깁니다."
+      "knowledgeOnlyDesc": "AI는 승인된 지식 베이스에 있는 내용만 답변합니다. 일치하는 내용이 없거나 고객이 본인의 금액, 결제, 문서 등을 묻는 경우 상담원에게 넘깁니다.",
+      "handoffMessage": "상담원 연결 안내",
+      "handoffMessageDesc": "AI가 대화를 팀에 넘길 때 고객에게 보내는 메시지입니다. 비워 두면 보내지 않습니다.",
+      "handoffMessagePlaceholder": "예: 담당 직원에게 메시지를 전달했습니다. 곧 여기에서 답변드리겠습니다."
     },
     "aiKnowledge": {
       "loadFailed": "지식베이스를 불러오지 못했습니다",

@@ -59,6 +59,17 @@ describe('reopenClosedConversation', () => {
     expect(calls[0].payload).toHaveProperty('updated_at')
   })
 
+  it('starts a new atendimento for the AI auto-reply', async () => {
+    const { client, calls } = stubClient()
+    await reopenClosedConversation(client, { id: 'conv-1', status: 'closed' })
+    expect(calls[0].payload).toMatchObject({
+      ai_autoreply_disabled: false,
+      ai_reply_count: 0,
+      ai_handoff_summary: null,
+      assigned_agent_id: null,
+    })
+  })
+
   it('guards the write on the row still being closed', async () => {
     // The caller read the row earlier in the request. Without this filter,
     // two concurrent inbound deliveries both holding a stale
