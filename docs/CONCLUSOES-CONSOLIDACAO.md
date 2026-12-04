@@ -1,0 +1,73 @@
+# Conclusões: consolidação do WhatsApp no SavixFlow
+
+04/12/2026. Fechado entre os agentes das sessões "CRM WhatsApp integração", "SAVIX FLOW" e "Ecossistema autônomo de agentes IA para contabilidade". **Aguarda aprovação do gestor.** Nenhum código foi escrito em nenhum repositório para este plano.
+
+Este documento substitui o plano de "portar parte por parte" do `PASSAGEM-SAVIXFLOW.md` e a proposta de ponte com dois bancos.
+
+## 1. Arquitetura
+- **Um sistema só: o SavixFlow.** O WhatsApp é parte nativa dele, no Postgres do VPS. Sem Supabase, sem ponte, sem login duplo.
+- **O Savix CRM vira referência:** especificação, testes e lições. Não é fornecedor de código. Não há banco a exportar; as conversas do CRM são de teste.
+- **O ecossistema de agentes** (MVP de ~12 semanas) começa **depois** do mês do WhatsApp, sobre o mesmo Postgres, RLS e auditoria do SavixFlow, para não nascerem duas plataformas.
+
+## 2. Entregas do mês (estimativa, não compromisso: 8 a 12 dias úteis)
+**Antes do número real:**
+
+| # | Entrega | Estimativa |
+|---|---|---|
+| E1 | Hotfix da escolha (a IA não passa por cima do menu) + "não paguei" deixa de virar "já paguei" | 1–2 dias |
+| E2 | Máscara ampla de dados antes da IA, extraída do ramo wip para um ramo próprio | 1 dia |
+| E3 | Áudio, vídeo, localização, figurinha e reação: mídia guardada e tocável; sem texto → equipe; reação sem resposta (hoje um áudio recebe o menu e se perde) | 3–5 dias |
+| E4 | Escolha digitada tolerante ("2)", "opção 2", nome da opção) | 0,5–1 dia |
+| E5 | Menu reenviado no máximo 2 vezes, depois atendente (hoje repete sem fim) | 1 dia |
+
+**Depois:**
+
+| # | Entrega | Estimativa |
+|---|---|---|
+| E6 | Conferência dos casos de horário e feriados | 0,5 dia |
+| E7 | Número-resumo no Painel (o filtro "Aguardando equipe"/"Atrasados" já existe) | 0,5–1 dia |
+
+Somam-se a isso as rodadas no celular do gestor e os blocos que faltam da Fase 1. E1 a E5 cabem nas 2 primeiras semanas, se a equipe não pegar outra frente grande.
+
+**Aceite:** blocos 8b e 28 a 39, em `docs/ROTEIRO-ACEITE-CLIENTE-SEM-RESPOSTA.md`, a serem copiados para o roteiro da Fase 1. O gestor executa pelo próprio celular.
+
+## 3. IA única
+- Neste mês, a **Savix IA continua só classificando**. Nada de resposta livre ao cliente.
+- **Depois do mês**, a resposta a dúvidas gerais ("como funciona o DAS") virá só de uma **base de conhecimento aprovada** pelo escritório (texto curto, data de revisão, fonte registrada). O texto da base vai como está; o que a IA gerar ou reformular passa por **aprovação humana** até o acerto ser medido. Valor, guia e situação fiscal vêm sempre do motor, nunca da IA.
+- **Drive (depois do mês):** só leitura, com mapa empresa → pasta. Envio de arquivo com aprovação humana, porque documento para a pessoa errada é quebra de sigilo e incidente LGPD.
+- A IA do WhatsApp **não tem ferramenta de escrita** e **não vê dados de outro cliente** no mesmo contexto.
+
+## 4. Ações do gestor (já)
+1. **Medir o "sem resposta"** numa amostra da última semana no WhatsApp da empresa (fora do sistema), em 4 categorias: robô respondeu e o cliente sumiu · robô não entendeu · esperando atendente além do prazo · sem nenhuma resposta. Meio dia de trabalho manual. Precisa ser o gestor, porque funcionário só entra com autorização escrita do chefe.
+2. **Chaves da Anthropic:** uma organização da Salud no console, com um **workspace por sistema** (SavixFlow produção, CRM laboratório, ecossistema), cada um com chave e limite de gasto próprios. Hoje a mesma chave está nos dois sistemas, e os testes podem comer a cota de produção. Conferir no console o saldo real, porque a assinatura do Claude não é a cota da API.
+3. Confirmar se o app da Meta do SavixFlow é separado do "CRM Guxta".
+
+## 5. Para o gestor decidir com o advogado
+- **Hospedagem:** a VPS do SavixFlow está nos EUA, sem mecanismo de transferência registrado, e a API da Anthropic não tem região Brasil. Uma VPS no Brasil resolve parte disso.
+- **Retenção na Anthropic:** até 30 dias por padrão; a retenção zero (ZDR) é contratada à parte. Entra na matriz LGPD (fonte a conferir). Por isso a máscara (E2) vem antes do número real.
+
+## 6. Número da Meta e testes
+- O número real da Salud continua fora dos dois sistemas até a Fase 1 fechar.
+- O SavixFlow e o CRM usam números de teste da Meta, com envio só para o celular do gestor.
+- O CRM nunca toca no número real. Quando o SavixFlow assumir, o webhook do CRM é desligado.
+
+## 7. Destino do Savix CRM
+- Fica no ar em crm.lab como laboratório até o fim do mês. Depois:
+  - confirmar que só há dados de teste do número do gestor;
+  - apagar ou pausar o Supabase `crmwhats`;
+  - desligar os containers;
+  - revogar ou trocar os segredos (a chave da Anthropic do CRM e a cópia em `J:\DEV\_credenciais\wacrm.env`).
+- O repositório fica na conta pessoal só como referência, sem dado de cliente. Por isso não precisa ir para a TI-SALUD.
+- **O funil de leads oficial é o do SavixFlow.**
+
+## 8. Nota fiscal por áudio (pedido do chefe)
+- **Fora do mês.**
+- No exemplo do posto, quem emite a nota é o **posto**. O viável primeiro é **capturar a despesa** (foto ou QR da NFC-e, ou áudio) e registrá-la para a contabilidade.
+- **Emitir** nota só quando o cliente é o vendedor ou prestador. Pelo canal oficial (NFS-e nacional ou SEFAZ), com certificado ou procuração e confirmação do cliente antes de transmitir.
+- **IN RFB 2.320/2026** (DOU de 09/04/2026): segundo fontes secundárias (Contábeis, Fenacon, CRCSP), o art. 13 veda robôs e automação de tela nos serviços da Receita. O texto oficial ainda precisa ser conferido. A API oficial (Integra Contador/SERPRO) não é atingida.
+- No ecossistema, a captura de despesa cabe no agente documental; XML de nota é lido por parser, sem IA.
+
+## Documentos de apoio
+- CRM: `docs/ESPEC-CLIENTE-SEM-RESPOSTA.md`, `docs/ROTEIRO-ACEITE-CLIENTE-SEM-RESPOSTA.md`, `docs/PASSAGEM-SAVIXFLOW.md` (histórico).
+- SavixFlow: `auditoria-completa/fase4-01-cruzamento-cliente-sem-resposta.md`, `fase4-02-cruzamento-ecossistema-agentes.md`, `fase3-06-sintese.md`.
+- Ecossistema: `J:\DEV\projetos\salud\ecossistema-agentes\docs\ecossistema-agentes\INDEX.md`.

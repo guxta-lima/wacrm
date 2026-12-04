@@ -1,5 +1,7 @@
 # Savix CRM → SavixFlow: relatório de situação e plano de passagem
 
+> **Superado em 04/12/2026 por `docs/CONCLUSOES-CONSOLIDACAO.md`:** o WhatsApp entra como parte nativa do SavixFlow e o CRM fica só como referência. Este documento fica como histórico.
+
 Atualizado em 04/12/2026. Destinatário: equipe e agente do projeto **SavixFlow** (`TI-SALUD/savix-flow`).
 Autor do pedido: o gestor (Gustavo). Este documento resume o que está sendo feito no Savix CRM, como foi feito, e como pretendemos passar a parte de WhatsApp e automações para o SavixFlow.
 
