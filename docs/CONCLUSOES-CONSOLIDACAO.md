@@ -1,6 +1,6 @@
 # Conclusões: consolidação do WhatsApp no SavixFlow
 
-04/12/2026. Fechado entre os agentes das sessões "CRM WhatsApp integração", "SAVIX FLOW" e "Ecossistema autônomo de agentes IA para contabilidade". **Aguarda aprovação do gestor.** Nenhum código foi escrito em nenhum repositório para este plano.
+04/12/2026. Fechado entre os agentes das sessões "CRM WhatsApp integração", "SAVIX FLOW" e "Ecossistema autônomo de agentes IA para contabilidade". **Aprovado pelo gestor em 04/12/2026**, inclusive a proposta dos blocos 33/34. Nenhum código foi escrito em nenhum repositório para este plano.
 
 Este documento substitui o plano de "portar parte por parte" do `PASSAGEM-SAVIXFLOW.md` e a proposta de ponte com dois bancos.
 
@@ -31,7 +31,7 @@ Somam-se a isso as rodadas no celular do gestor e os blocos que faltam da Fase 1
 
 **Aceite:** blocos 8b e 28 a 39. A versão válida, já conferida contra o motor, é a do SavixFlow: `.dados/pacotes/WHATSAPP-FASE1/ROTEIRO-FASE1-ACEITE-SEM-RESPOSTA.md`. O gestor executa pelo próprio celular.
 
-**Decisão aberta para o gestor (blocos 33/34):** com o menu pendente, o cliente manda texto sem número. Hoje o SavixFlow encaminha por assunto ou para "outros"; o CRM reenvia o menu. Proposta: **encaminhar quando houver assunto detectável; reenviar o menu, contando para o limite de 2, quando não houver.**
+**Decisão dos blocos 33/34 (aprovada):** com o menu pendente, o cliente manda texto sem número. Hoje o SavixFlow encaminha por assunto ou para "outros"; o CRM reenvia o menu. Proposta: **encaminhar quando houver assunto detectável; reenviar o menu, contando para o limite de 2, quando não houver.**
 
 ## 3. IA única
 - Neste mês, a **Savix IA continua só classificando**. Nada de resposta livre ao cliente.
