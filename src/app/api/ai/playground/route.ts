@@ -6,6 +6,7 @@ import { retrieveKnowledge } from '@/lib/ai/knowledge'
 import { generateReply } from '@/lib/ai/generate'
 import { buildSystemPrompt, mustHandOffWithoutKnowledge } from '@/lib/ai/defaults'
 import { latestUserMessage } from '@/lib/ai/query'
+import { unsupportedFacts } from '@/lib/ai/grounding'
 import { AiError, type ChatMessage } from '@/lib/ai/types'
 import { getT } from '@/lib/i18n/translate'
 
@@ -94,7 +95,12 @@ export async function POST(request: Request) {
     })
 
     const { text, handoff } = await generateReply({ config, systemPrompt, messages })
-    return NextResponse.json({ reply: text, handoff })
+    // Same post-check as the live auto-reply: a number or month the base
+    // never wrote turns the answer into a handoff. The text is still shown
+    // here so the admin can see what was held back.
+    const ungrounded =
+      config.knowledgeOnly && !handoff && text ? unsupportedFacts(text, knowledge) : []
+    return NextResponse.json({ reply: text, handoff: handoff || ungrounded.length > 0 })
   } catch (err) {
     if (err instanceof AiError) {
       return NextResponse.json(

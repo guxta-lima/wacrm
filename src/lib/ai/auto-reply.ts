@@ -7,6 +7,7 @@ import { buildSystemPrompt, mustHandOffWithoutKnowledge } from './defaults'
 import { buildHandoffSummary } from './handoff'
 import { logAiUsage } from './usage'
 import { latestUserMessage } from './query'
+import { unsupportedFacts } from './grounding'
 import {
   engineSendText,
   loadAccountMetaCredentials,
@@ -166,6 +167,19 @@ export async function dispatchInboundToAiReply(
       })
       text = generated.text
       handoff = generated.handoff
+
+      // Knowledge-only: a number or month name the excerpts never wrote
+      // (a derived example date, an estimated amount) is not sent; the
+      // thread goes to a human instead.
+      if (config.knowledgeOnly && !handoff && text) {
+        const ungrounded = unsupportedFacts(text, knowledge)
+        if (ungrounded.length > 0) {
+          console.warn(
+            `[ai auto-reply] reply held back, not in the knowledge base: ${ungrounded.join(', ')}`,
+          )
+          handoff = true
+        }
+      }
 
       // Record token spend on the account's BYO key. Fire-and-forget so it
       // never adds latency to the customer-facing send: `logAiUsage`

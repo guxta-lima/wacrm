@@ -464,6 +464,28 @@ describe('dispatchInboundToAiReply — knowledge-only mode', () => {
     expect(h.engineSendText).toHaveBeenCalled()
   })
 
+  it('holds back a reply with a date the excerpts never wrote and hands off', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    h.loadAiConfig.mockResolvedValue(aiConfig({ knowledgeOnly: true }))
+    h.retrieveKnowledge.mockResolvedValue(['O DAS vence no dia 20 do mês seguinte.'])
+    h.generateReply.mockResolvedValue({
+      text: 'Vence no dia 20. Por exemplo, o de janeiro vence em 20 de fevereiro.',
+      handoff: false,
+    })
+    const replied = await dispatchInboundToAiReply(ARGS)
+    expect(replied).toBe(false)
+    expect(h.engineSendText).not.toHaveBeenCalled()
+    expect(h.state.updatePayload).toMatchObject({ ai_autoreply_disabled: true })
+    warn.mockRestore()
+  })
+
+  it('does not check grounding when the mode is off', async () => {
+    h.retrieveKnowledge.mockResolvedValue(['O DAS vence no dia 20.'])
+    h.generateReply.mockResolvedValue({ text: 'Em 20 de fevereiro.', handoff: false })
+    await dispatchInboundToAiReply(ARGS)
+    expect(h.engineSendText).toHaveBeenCalledTimes(1)
+  })
+
   it('keeps the old behaviour when the mode is off (no excerpt still asks the model)', async () => {
     h.retrieveKnowledge.mockResolvedValue([])
     await dispatchInboundToAiReply(ARGS)
