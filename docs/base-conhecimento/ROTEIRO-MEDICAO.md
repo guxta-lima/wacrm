@@ -96,6 +96,27 @@
   - a IA lê só o atendimento atual;
   - toda passagem avisa o cliente.
 
+### Retorno do SavixFlow (04/12/2026)
+- **Onde entra.** Vira uma fase própria, "IA responde com a base aprovada", que começa depois de E1–E5 aceitas e do número real no ar. Neste mês a IA do SavixFlow só classifica.
+- **O que já vale agora.**
+  - As regras 2 e 5 (nunca muda; toda passagem avisa) entram no espírito da E5, com a mensagem de passagem configurável.
+  - A regra 4 o SavixFlow já cumpre: a IA de lá não recebe histórico nenhum.
+- **Como as regras ficam lá.**
+  - Ordem: "a IA da base só é consultada quando nenhuma regra do motor decidiu", no lugar onde hoje sai "desconhecido".
+  - Caso do cliente: "a IA nunca afirma nada sobre o caso do cliente; o motor responde pelos dados ou passa para atendente".
+  - Máscara do E2 também na chamada da base.
+  - Texto gerado ou reformulado passa por aprovação humana até haver medição; a instrução proíbe data, valor e prazo que não estejam escritos no trecho.
+- **Falta para virar entrega.**
+  - Base aprovada por um contador, com dono, data e vigência.
+  - Coleção nova (migração de inclusão, RLS e versão).
+  - Regras no motor: contador por atendimento, zerar na reabertura, passagem com aviso.
+  - Auditoria do trecho usado e do texto enviado.
+  - Chave e limite próprios em savixflow-producao.
+  - Conversão para o negrito do WhatsApp.
+  - Decisões do gestor: roteamento do DAS e aprovação do texto gerado.
+  - Medição maior, com metas por tipo de pergunta.
+  - Blocos de aceite do Sentinela.
+
 ## O que já se sabe antes de rodar
 - **Busca da base.** Sem chave de embeddings (OpenAI), a base é consultada só por palavras. Basta uma palavra em comum, como "como" ou "minha", para trazer trechos.
   - Por isso, a trava "sem trecho, passa para atendente" quase sempre deixa a pergunta seguir para a IA.
