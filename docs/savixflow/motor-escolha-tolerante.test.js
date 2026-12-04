@@ -96,7 +96,9 @@ test('E4.4 número fora da lista ("9)") não escolhe nada e reenvia a pergunta',
   const cv = conv(S);
   assert.equal(entregou(S, 'g1') || entregou(S, 'g8'), false);
   assert.equal(pendente(cv), 'empresa', 'a pergunta continua pendente');
-  assert.match(textosBot(cv).pop(), /Não entendi|Para qual empresa/);
+  const reenvio = textosBot(cv).pop();
+  assert.match(reenvio, /Para qual empresa/, 'repete a pergunta');
+  assert.match(reenvio, /1\) Andrade Peças\n2\) Andrade Log/, 'com a lista de opções, não só "Não entendi"');
 });
 
 /* ---------- E5: limite de 2 reenvios, depois atendente ---------- */
@@ -105,6 +107,7 @@ test('E5.1 menu de assuntos: 2 números inválidos reenviam; o 3º encaminha a u
   const cv = conv(S);
   falar(S, '99', null, 5e3);
   assert.equal(cv.status, 'bot'); assert.equal(pendente(cv), 'assunto', '1º reenvio');
+  assert.match(textosBot(cv).pop(), /sobre qual assunto[\s\S]*2\) Folha/, 'o reenvio é o MENU, com a lista');
   falar(S, '98', null, 10e3);
   assert.equal(cv.status, 'bot'); assert.equal(pendente(cv), 'assunto', '2º reenvio');
   const antes = textosBot(cv).length;

@@ -51,7 +51,9 @@ Onde aparece `[opção N]`, use o texto da opção N do menu de assuntos do moto
 - **Passo 0.** Finalizar a conversa anterior.
 - **Mande:** um vídeo curto **sem legenda**; depois, a sua localização atual (clipe → Localização).
 - **Deve acontecer:** **nenhuma resposta automática** para os dois; o vídeo **toca** e a localização abre no mapa, na tela de atendimento.
-- **Depois:** mande um vídeo **com legenda** "segue o comprovante". A legenda é tratada como texto e segue o fluxo normal: o robô pode responder pelo assunto.
+- **Depois:**
+  - mande um vídeo **com legenda** "olha o erro que aparece no sistema". A legenda de vídeo é tratada como texto e segue o fluxo normal;
+  - mande uma **foto com a legenda "segue o comprovante"**: continua sendo tratada como **comprovante**, como hoje. A legenda de imagem ou documento é só observação.
 - **Onde conferir:** Celular · SavixFlow → Atendimento.
 - **Código:** —
 

@@ -23,7 +23,7 @@
 | Tipo da Meta | Campo no webhook | Evento normalizado | Motor |
 |---|---|---|---|
 | `text` | `text.body` | `texto` | como hoje |
-| `image`, `document` | `id`, `mime_type`, `filename`, **`caption`** | `anexo {tipo, midiaId, mime, nome}` + `texto = caption` | sem legenda: comprovante (como hoje). **Com legenda: o texto segue o fluxo normal**, e o anexo fica na conversa |
+| `image`, `document` | `id`, `mime_type`, `filename`, **`caption`** | `anexo {tipo, midiaId, mime, nome, legenda}` | **sempre `comprovante`, como hoje**, com ou sem legenda. A legenda fica guardada como observação ("segue o comprovante", "paguei"); **não** vai para `classificar()`, senão a foto do comprovante cai em "desconhecido" e recebe o menu |
 | `audio` | `id`, `mime_type` (`audio/ogg; codecs=opus` na nota de voz), `voice: true` | `anexo {tipo:'audio', ...}`, sem texto | **sem texto → equipe**, sem menu e sem IA |
 | `video` | `id`, `mime_type`, **`caption`** | `anexo {tipo:'video'}` + `texto = caption` | sem legenda → equipe; com legenda → fluxo normal |
 | `sticker` | `id`, `mime_type` (`image/webp`), `animated` | `anexo {tipo:'figurinha'}` | → equipe (aparece como imagem) |
@@ -33,7 +33,7 @@
 | `unsupported` / outro | `errors[]` | texto curto com o tipo e o motivo da Meta | → equipe, sem menu (registra para não sumir) |
 
 **Regra do motor (Bússola):** separar "comprovante" de "mídia sem texto":
-- `anexo` de **imagem ou documento** sem legenda → `comprovante` (como hoje);
+- `anexo` de **imagem ou documento**, com ou sem legenda → `comprovante` (como hoje). A legenda é observação, não intenção;
 - áudio, vídeo, figurinha, local, cartão e tipo desconhecido **sem texto** → encaminhar à equipe:
   - com o assunto da conversa, se houver;
   - senão, a regra "outros" ou o número com assunto (`assuntoDoNumero`);
@@ -42,7 +42,12 @@
 
 ## 3. Download e armazenamento (Mensageiro)
 - **Quando:** na chegada do webhook. A URL que a Meta devolve no `GET /{media-id}` dura poucos minutos, e a Meta apaga a mídia em cerca de 30 dias. O CRM espelha tudo na chegada exatamente por isso (`src/lib/whatsapp/mirror-inbound-media.ts`).
-- **Tipo (MIME):** normalizar antes de qualquer lista de permitidos. Tirar os parâmetros e pôr em minúsculas: `audio/ogg; codecs=opus` → `audio/ogg`. Sem isso, a nota de voz é recusada pela lista. Esse foi um erro real do CRM.
+- **Tipo (MIME): hoje não há lista de permitidos.** `salvarArquivo` (`dados/arquivos.js:11-25`) grava qualquer MIME sem conferir o conteúdo (já registrado na auditoria, fase1-04 §9). A E3 deve:
+  1. **criar a lista de permitidos**: áudio ogg/mpeg/mp4/aac/amr, vídeo mp4/3gpp, imagem jpeg/png/webp, documento pdf e os de escritório (a confirmar com a equipe);
+  2. **normalizar o MIME antes de comparar**: tirar os parâmetros e pôr em minúsculas, `audio/ogg; codecs=opus` → `audio/ogg`. Esse foi um erro real do CRM, que recusava a nota de voz;
+  3. **conferir os bytes mágicos** contra o tipo declarado (`OggS`, `%PDF`, `\xFF\xD8\xFF`, `\x89PNG`, `RIFF…WEBP`, `ftyp` para mp4/3gp).
+
+  Fora da lista, ou com bytes que não batem, o arquivo não é guardado. A mensagem entra com o aviso "arquivo não aceito" e vai à equipe.
 - **Extensão:** sempre a do MIME, nunca a do `filename` enviado pelo cliente. O CRM usa o nome do cliente só como rótulo de download.
 - **Limites:** o SavixFlow guarda até 15 MB. Os limites da Meta (conferir na documentação atual de "supported media types") são, de memória:
   - áudio e vídeo: 16 MB;
@@ -64,7 +69,7 @@
 
 ## 5. LGPD
 - Áudio, vídeo e foto são dados pessoais, às vezes sensíveis: voz e imagem do titular.
-- A anonimização (`motor/lgpd.js`) e a retenção precisam apagar **os arquivos** além das mensagens. Conferir se `arquivos` com `origem: 'whatsapp'` entram no fluxo de exclusão.
+- **Já resolvido:** a anonimização apaga os arquivos das mensagens. `motor/lgpd.js:263` junta o `m.anexo.arquivoId` de todas as mensagens, e `apagarArquivos` remove do disco e do banco. Basta a mídia nova continuar usando `m.anexo.arquivoId`. A retenção automática vem desligada por padrão (fase1-02).
 - **Sem transcrição** neste mês. Quando vier, o texto transcrito passa pela máscara (E2) antes da IA.
 
 ## 6. Casos de teste sugeridos (unidade, no padrão `node:test`)
@@ -74,11 +79,12 @@
    - `unsupported`.
 2. Motor:
    - `anexo` áudio sem texto → `aguardando_atendente`, **sem** "sobre qual assunto" e **sem** registro de IA;
-   - imagem sem legenda → `comprovante` (regressão);
-   - vídeo com legenda "segue o comprovante" → segue o fluxo do texto.
+   - imagem sem legenda **e com a legenda "segue o comprovante"** → `comprovante` nos dois casos (regressão);
+   - vídeo com legenda "olha o erro que aparece no sistema" → segue o fluxo do texto.
 3. Motor: reação não chama `receberMensagem` (ou, se chamar, retorna sem mensagem do bot e sem não lida).
 4. Canal:
    - MIME `audio/ogg; codecs=opus` aceito;
+   - arquivo fora da lista ou com bytes que não batem com o MIME → não é guardado, e a mensagem entra com aviso;
    - arquivo de 16 MB → mensagem com aviso, sem arquivo e sem exceção;
    - falha do download → evento entra com aviso.
 5. Aceite no celular: blocos 8b, 28, 29 e 30 do roteiro `ROTEIRO-FASE1-ACEITE-SEM-RESPOSTA.md`.

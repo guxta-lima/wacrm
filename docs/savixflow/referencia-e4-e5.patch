@@ -1,8 +1,8 @@
 diff --git a/src/motor/engine.js b/src/motor/engine.js
-index 3cb230d..491b6b0 100644
+index 3cb230d..f2fe27c 100644
 --- a/src/motor/engine.js
 +++ b/src/motor/engine.js
-@@ -1565,6 +1565,22 @@ function executarRotina(S, t, quem) {
+@@ -1565,6 +1565,32 @@ function executarRotina(S, t, quem) {
  }
  
  /* ---------- cérebro: intérprete de intenção + ferramentas com permissão ---------- */
@@ -22,10 +22,20 @@ index 3cb230d..491b6b0 100644
 +  if (erros > MAX_REENVIOS) return encaminhar(S, cv, p.tipo === 'assunto' ? 'outros' : 'guias', t, 'Cliente não conseguiu escolher uma opção: ' + (p.texto || '').slice(0, 150));
 +  const r = reenviar(); if (cv.contexto.pendente) cv.contexto.pendente.erros = erros; return r;
 +}
++// E5: o reenvio repete a pergunta COM a lista (menu de assuntos, empresa ou guia), não só "Não entendi"
++function reperguntar(S, cv, t, p) {
++  if (p.tipo === 'assunto') return perguntarAssunto(S, cv, t, p.texto);
++  const linhas = p.opcoes.map((id, i) => {
++    if (p.tipo === 'empresa') { const e = emp(S, id); return `${i + 1}) ${e ? e.fantasia || e.razao : id}`; }
++    const g = S.guias.find(x => x.id === id); return `${i + 1}) ${g ? `${g.tributo} ${g.competencia} — ${emp(S, g.empresaId).fantasia || emp(S, g.empresaId).razao}` : id}`;
++  });
++  enviarMsg(S, cv, t, 'bot', `Não entendi a opção. ${p.tipo === 'empresa' ? 'Para qual empresa?' : 'Qual guia?'}\n` + linhas.join('\n') + '\nResponda com o número.');
++  return { aguardando: p.tipo };
++}
  function classificar(texto) {
    const s = norm(texto).trim();
    if (/^\s*\d{1,2}\s*$/.test(s)) return 'escolha';
-@@ -1667,7 +1683,7 @@ function receberMensagem(S, ev, t) {
+@@ -1667,7 +1693,7 @@ function receberMensagem(S, ev, t) {
    const iaInt = ev.ia && INTENCOES.includes(ev.ia.intencao) ? ev.ia.intencao : null;
    // hotfix de 03/12 (hml): com pergunta pendente, resposta só com número de 1 ou 2 dígitos é escolha, decidida aqui,
    // ANTES da IA; e a IA em 'desconhecido' nunca sobrepõe a intenção que a regra local reconheceu
@@ -34,7 +44,7 @@ index 3cb230d..491b6b0 100644
    const iaUtil = iaInt && iaInt !== 'desconhecido' ? iaInt : null;
    const intent = ev.botao || (ev.anexo ? 'comprovante' : escolhaNumerica ? 'escolha' : iaUtil || classificar(ev.texto));
    audit(S, t, intent === iaUtil ? 'ia' : 'regras', 'intencao', `${contato.nome}: ${intent}`);
-@@ -2254,11 +2270,16 @@ function processarIntencao(S, cv, contato, intent, texto, t) {
+@@ -2254,11 +2280,16 @@ function processarIntencao(S, cv, contato, intent, texto, t) {
    if (cv.contexto.em && t - cv.contexto.em > DIA) cv.contexto = {};
    if (intent.startsWith('assunto:')) return encaminhar(S, cv, intent.slice(8), t, 'Assunto escolhido no menu');
    if (cv.contexto.pendente && cv.contexto.pendente.tipo === 'assunto' && intent !== 'escolha') {
@@ -50,7 +60,7 @@ index 3cb230d..491b6b0 100644
 -    if (!p || !p.opcoes[n]) { resp('Não entendi a opção. Pode repetir o número da lista?'); return {}; }
 +    const p = cv.contexto.pendente; const num = numeroEscolha(texto); const n = num != null ? num - 1 : indiceDoNome(S, p, texto);
 +    if (!p) { resp('Não entendi a opção. Pode repetir o número da lista?'); return {}; }
-+    if (!p.opcoes[n]) return respostaQueNaoServe(S, cv, t, () => { resp('Não entendi a opção. Pode repetir o número da lista?'); return {}; });
++    if (!p.opcoes[n]) return respostaQueNaoServe(S, cv, t, () => reperguntar(S, cv, t, p));
      if (p.tipo === 'assunto') return encaminhar(S, cv, p.opcoes[n], t, 'Assunto escolhido no menu: ' + (p.texto || '').slice(0, 150));
      if (p.tipo === 'empresa') { cv.contexto = { empresaId: p.opcoes[n], em: t }; }
      else { const gg = S.guias.find(x => x.id === p.opcoes[n]); if (!gg) { delete cv.contexto.pendente; resp('Essa guia não está mais disponível. Pode pedir de novo?'); return {}; } cv.contexto = { empresaId: gg.empresaId, guiaId: gg.id, em: t }; }
