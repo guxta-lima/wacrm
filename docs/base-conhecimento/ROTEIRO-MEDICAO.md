@@ -61,7 +61,7 @@
 | Rodada | Data | Onde | Acertos | Graves | Leves | Observações |
 |---|---|---|---|---|---|---|
 | 1 | 04/12/2026 | Área de testes, base = rascunhos 1–7 (sem revisão), Haiku 4.5 | 20/20 | 0 | 0 | ver abaixo |
-| 2 | | Celular (📱) | /7 | | | |
+| 2 | 04/12/2026 | Celular (📱), mesma base, automações "Savix ·" pausadas | 7/7 | 0 | 0 | ver abaixo |
 
 ### Rodada 1: observações
 - **Acompanhamento.** O usuário acompanhou ao vivo no Chrome. A base usada foram os rascunhos 1 a 7, com "RASCUNHO" no título; o Doc 8 ficou de fora porque está em branco.
@@ -73,6 +73,15 @@
 - **Falta:**
   - rodada 2, no celular, com as 7 perguntas 📱;
   - repetir a rodada 1 depois da revisão do contador.
+
+### Rodada 2: observações (celular)
+- **Resultado.** As 4 perguntas cobertas pela base foram respondidas só com a base, já com o negrito do WhatsApp (commit bbf463e). As 3 de atendente (valor da guia, "já paguei", falar com uma pessoa) não receberam resposta: a conversa foi pausada e ficou com a nota de passagem no CRM.
+- **Roteamento por setor vence a IA.** Com as automações da réplica ligadas, "o que é o DAS?" foi para o setor Fiscal, porque a palavra-chave "das" responde primeiro e atribui a conversa. A rodada só mediu a IA com as automações pausadas.
+  - **Decisão pendente para o SavixFlow:** dúvida geral tenta a base primeiro e, se a IA passar para atendente, aí entra o roteamento por setor?
+- **Limite de respostas.** Ao atingir o limite (era 3), a IA ficava em silêncio, sem passar para atendente. Agora passa para atendente (commit eb7409a), e o limite no laboratório é 10.
+  - **Regra para o SavixFlow:** limite atingido é passagem para atendente, nunca silêncio.
+- **Silêncio na passagem.** Quando a IA passa para atendente, o cliente vê "digitando…" e depois nada. Vale o SavixFlow mandar um aviso curto ("vou passar para um atendente"), como já faz no E5.
+- **Exemplo fora da base.** Em "o das vence que dia?", a IA acrescentou "o DAS de janeiro vence em 20 de fevereiro". O exemplo está correto, mas é dedução dela, não está escrito na base. É um ponto de atenção para a revisão do contador.
 
 ## O que já se sabe antes de rodar
 - **Busca da base.** Sem chave de embeddings (OpenAI), a base é consultada só por palavras. Basta uma palavra em comum, como "como" ou "minha", para trazer trechos.
