@@ -16,7 +16,7 @@ Este documento substitui o plano de "portar parte por parte" do `PASSAGEM-SAVIXF
 |---|---|---|
 | E1 | Hotfix da escolha (a IA não passa por cima do menu) + "não paguei" deixa de virar "já paguei" | 1–2 dias |
 | E2 | Máscara ampla de dados antes da IA, extraída do ramo wip para um ramo próprio | 1 dia |
-| E3 | Áudio, vídeo, localização, figurinha e reação: mídia guardada e tocável; sem texto → equipe; reação sem resposta (hoje um áudio recebe o menu e se perde) | 3–5 dias |
+| E3 | Áudio, vídeo, localização, figurinha e reação: mídia guardada e tocável; legenda de imagem e de vídeo lida como texto; sem texto → equipe; reação sem resposta (hoje um áudio recebe o menu e se perde) | 3–5 dias |
 | E4 | Escolha digitada tolerante ("2)", "opção 2", nome da opção) | 0,5–1 dia |
 | E5 | Menu reenviado no máximo 2 vezes, depois atendente (hoje repete sem fim) | 1 dia |
 
@@ -29,7 +29,9 @@ Este documento substitui o plano de "portar parte por parte" do `PASSAGEM-SAVIXF
 
 Somam-se a isso as rodadas no celular do gestor e os blocos que faltam da Fase 1. E1 a E5 cabem nas 2 primeiras semanas, se a equipe não pegar outra frente grande.
 
-**Aceite:** blocos 8b e 28 a 39, em `docs/ROTEIRO-ACEITE-CLIENTE-SEM-RESPOSTA.md`, a serem copiados para o roteiro da Fase 1. O gestor executa pelo próprio celular.
+**Aceite:** blocos 8b e 28 a 39. A versão válida, já conferida contra o motor, é a do SavixFlow: `.dados/pacotes/WHATSAPP-FASE1/ROTEIRO-FASE1-ACEITE-SEM-RESPOSTA.md`. O gestor executa pelo próprio celular.
+
+**Decisão aberta para o gestor (blocos 33/34):** com o menu pendente, o cliente manda texto sem número. Hoje o SavixFlow encaminha por assunto ou para "outros"; o CRM reenvia o menu. Proposta: **encaminhar quando houver assunto detectável; reenviar o menu, contando para o limite de 2, quando não houver.**
 
 ## 3. IA única
 - Neste mês, a **Savix IA continua só classificando**. Nada de resposta livre ao cliente.
@@ -43,7 +45,7 @@ Somam-se a isso as rodadas no celular do gestor e os blocos que faltam da Fase 1
 3. Confirmar se o app da Meta do SavixFlow é separado do "CRM Guxta".
 
 ## 5. Para o gestor decidir com o advogado
-- **Hospedagem:** a VPS do SavixFlow está nos EUA, sem mecanismo de transferência registrado, e a API da Anthropic não tem região Brasil. Uma VPS no Brasil resolve parte disso.
+- **Hospedagem:** a VPS do SavixFlow está nos EUA, sem mecanismo de transferência registrado. Uma VPS no Brasil resolve o **armazenamento**, não a **inferência**: enquanto houver chamada à Anthropic, há transferência internacional, porque não existe região Brasil. A mitigação é máscara + DPA + cláusulas compatíveis com a ANPD + avaliação de ZDR.
 - **Retenção na Anthropic:** até 30 dias por padrão; a retenção zero (ZDR) é contratada à parte. Entra na matriz LGPD (fonte a conferir). Por isso a máscara (E2) vem antes do número real.
 
 ## 6. Número da Meta e testes

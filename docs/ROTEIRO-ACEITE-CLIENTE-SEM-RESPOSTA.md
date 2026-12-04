@@ -1,5 +1,7 @@
 # Roteiro de aceite: "cliente sem resposta" (continuação da Fase 1)
 
+> **Rascunho.** A versão válida, conferida contra o motor (gatilho do menu, blocos 31, 34 e 35 corrigidos), está no SavixFlow em `.dados/pacotes/WHATSAPP-FASE1/ROTEIRO-FASE1-ACEITE-SEM-RESPOSTA.md`.
+
 Rascunho em 04/12/2026 para ser copiado para `.dados/pacotes/WHATSAPP-FASE1/ROTEIRO-FASE1-UM-NUMERO.md` no SavixFlow. Continua a numeração a partir do Bloco 28 e acrescenta o 8b. Quem executa é sempre o gestor, pelo celular dele. A linha **Código** é completada pelo agente do SavixFlow na cópia.
 
 Base: `docs/ESPEC-CLIENTE-SEM-RESPOSTA.md` (seção 10) e o cruzamento `fase4-01-cruzamento-cliente-sem-resposta.md`.
